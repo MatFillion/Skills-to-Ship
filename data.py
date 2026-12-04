@@ -674,7 +674,7 @@ SOURCES = {
 QUOTES = {  # id: (source, verbatim text as captioned, fallback start second)
     "tan_trust": ("tan_aie", "I think of it as all about trust. not blind trust, but investing in your agents environment so you can trust that your agents are going to do the right thing.", 60),
     "tan_tools": ("tan_pocock", "trust to me is really about trust in your own tools.", 3690),
-    "tan_verify": ("tan_cursor", "by verification I mean the ability for an agent to actually run the code uh or take CPU traces or heap snapshots", 464),
+    "tan_verify": ("tan_cursor", "by verification I mean the ability for an agent to actually run the code uh or take CPU traces or heap snapshots", 475),
     "tan_check": ("tan_aie", "whenever you're correcting your agent, think about how you can make that a deterministic check instead of adding another line to your rules", 180),
     "tan_reproducible": ("tan_aie", "it's far more reproducible when it's in code and it lets you trust it more.", 180),
     "tan_artifacts": ("tan_aie", "our code review process has now really shrunk into looking at verification artifacts instead. So things like videos, screenshots, diagrams, formal verification.", 570),
