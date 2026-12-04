@@ -15,6 +15,8 @@ clone addyosmani_agent-skills  addyosmani/agent-skills  e997ac5b9a74eab332d5e979
 clone garrytan_gstack          garrytan/gstack          02c2f7ac17b0b05176b5a9ef71d31df6cb376ae7
 clone github_spec-kit          github/spec-kit          3d9842e879af5fd0ecc7fca373cb963dab0834a6
 clone bmad_BMAD-METHOD         bmad-code-org/BMAD-METHOD 6f79ae327c59d65be3ee502c0fd0fd625caa7978
-python3 -m pip install -q markdown-it-py pyyaml
-python3 build.py
+# Build dependencies go in a local venv: system Pythons (Homebrew, Debian) refuse a bare pip install.
+[ -x .venv/bin/python ] || python3 -m venv .venv
+.venv/bin/python -m pip install -q --disable-pip-version-check markdown-it-py pyyaml
+.venv/bin/python build.py
 echo "Preview: python3 -m http.server -d site 8765  →  http://localhost:8765"
