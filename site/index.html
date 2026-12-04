@@ -9,6 +9,12 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Skills to Ship">
 <meta property="og:description" content="How six agent-skill collections chain work from intent to a merged PR, traced through their source files. By Mathieu Fillion.">
+<meta property="og:url" content="https://matfillion.github.io/Skills-to-Ship/">
+<meta property="og:image" content="https://matfillion.github.io/Skills-to-Ship/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://matfillion.github.io/Skills-to-Ship/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/red-hat-text-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -53,6 +59,7 @@ mark{background:var(--mark);color:inherit;border-radius:2px}
 .top{padding-block:18px 14px;padding-left:var(--gut);padding-right:var(--gutR);border-bottom:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline}
 h1{font:800 clamp(24px,3vw,32px)/1.05 var(--display);letter-spacing:-.02em;margin:0;text-wrap:balance}
 .byline{margin:0;color:var(--mute);font-size:14px}
+.byline a{color:inherit}
 .lede{margin:0;color:var(--mute);max-width:78ch;flex:1 1 420px}
 
 .app{display:block}
@@ -352,7 +359,7 @@ footer pre{white-space:pre-wrap;font:12px var(--mono)}
 <body>
 <header class="top">
 <h1>Skills to Ship</h1>
-<p class="byline">by Mathieu Fillion</p>
+<p class="byline">by <a href="https://github.com/MatFillion">Mathieu Fillion</a> · <a href="https://github.com/MatFillion/Skills-to-Ship">source</a></p>
 <p class="lede">How six skill collections move a task from intent to a merged PR: pstack (poteto), Matt Pocock's skills, Addy Osmani's agent-skills, gstack (Garry Tan), GitHub's Spec Kit and the BMAD Method (the last two are off by default; turn them on under Flows). Click a step to trace its path and read the file behind it, walk an example run, or search every skill file. <button class="jump" data-jump="distinct">What makes each one different ↓</button> · <button class="jump" data-jump="voices">In their own words ↓</button></p>
 </header>
 <div class="app">
