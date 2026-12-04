@@ -17,11 +17,11 @@ The explorer puts six collections side by side, one column each:
 
 Each card is a step, and each wire shows how the next step is reached: you type it, the previous skill calls it, the agent picks it from its description, or a subagent or hook runs it. Click a step to trace its path and read the file behind it.
 
-Every wire and artifact cites a line in its source file, and the build fails if a cited quote isn't found there. The wires are my reading of those files. This project is not affiliated with or endorsed by the authors of these collections.
+Most wires, and every artifact, cite a line in their source file, and the build fails if a cited quote isn't found there. Quotes from the authors' talks are re-checked only against local transcripts, which aren't published. The wires are my reading of those files. This project is not affiliated with or endorsed by the authors of these collections.
 
 ## Build
 
-Requires Python 3 and git.
+Requires Python 3 and git. `setup.sh` installs the two build dependencies, `markdown-it-py` and `pyyaml`, into a local `.venv/`.
 
 ```bash
 ./setup.sh                              # clone the six repos into src/ at pinned commits, then build
@@ -35,7 +35,7 @@ python3 -m http.server -d site 8765     # preview at http://localhost:8765
 | `setup.sh` | Clones the six repos at the commits the site was built from |
 | `site/` | The static site, framework-free; deployed to GitHub Pages as committed |
 
-After changing `data.py`, rerun `python3 build.py` and commit the updated `site/`.
+After changing `data.py`, rerun `.venv/bin/python build.py` and commit the updated `site/`.
 
 ## Licences
 
