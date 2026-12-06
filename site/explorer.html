@@ -343,7 +343,9 @@ footer pre{white-space:pre-wrap;font:12px var(--mono)}
 @media (max-width:760px){
 :root{--lanew:30px}
 .flowwrap{padding-left:var(--gut);padding-right:var(--gutR)}
-.tabs{display:flex}
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none;padding:3px;margin:-3px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;white-space:nowrap}
 .sysgrp{display:none}
 .lname{padding:10px 0}
 .lname b{writing-mode:vertical-rl;transform:rotate(180deg);font-size:13px}
