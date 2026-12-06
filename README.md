@@ -4,7 +4,7 @@ How six agent-skill collections take work from an idea to merged code, traced th
 
 **Live site:** https://matfillion.github.io/Skills-to-Ship/
 
-The explorer puts six collections side by side, one column each:
+The front page follows one feature request through each collection, step by step. The [explorer](https://matfillion.github.io/Skills-to-Ship/explorer.html) puts all six side by side, one column each:
 
 | Collection | Author |
 |---|---|
