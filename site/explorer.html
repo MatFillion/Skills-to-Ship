@@ -662,7 +662,7 @@ function renderPanel(open){
   <div class="crumb">${esc(R.name)} · ${esc(R.author)} · ${esc(phase?phase.name:"")}</div><h2>${esc(n.title)}</h2>
   <div class="badges"><span class="badge" style="background:var(${a});border-color:var(${b})">${esc(fl)}</span><span class="badge">${esc(tag[0].toUpperCase()+tag.slice(1))}</span></div>
   <p class="explain">${EXPLAIN[n.trigger]||""}</p>
-  ${run&&run.id===S.cur?`<div class="inrun"><b>In the example run (CSV export on Invoices)</b>${esc(run.text)}</div>`:""}
+  ${run&&run.id===S.cur?`<div class="inrun"><b>In the example run (pay an invoice by card)</b>${esc(run.text)}</div>`:""}
   <div class="sec"><h3>How it's triggered</h3><p>${esc(n.how)}</p></div>
   <div class="sec"><h3>What it does</h3><p>${esc(n.chains)}</p></div>
   ${n.note?`<div class="note">${esc(n.note)}</div>`:""}

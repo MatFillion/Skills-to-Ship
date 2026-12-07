@@ -143,6 +143,7 @@ ul,ol{padding:0;list-style:none}
 .glk{grid-column:2;grid-row:var(--r);font:500 10px/1 var(--mono);color:var(--mute);text-align:right;padding-right:8px;align-self:center}
 .glcell{grid-column:calc(var(--c) + 2);grid-row:var(--r);border-left:1px solid var(--rule);padding:3px 5px;display:flex;flex-wrap:wrap;gap:3px;align-items:center;align-content:center;min-height:24px}
 .glcell[style*="--r:2"],.glcell[style*="--r:3"]{background:linear-gradient(var(--rule),var(--rule)) 0 0/100% 1px no-repeat}
+.key{display:inline-block;padding:0 6px;border-radius:6px;background:var(--f);border:1.5px solid var(--e);font:500 .88em/1.35 var(--mono);color:var(--ink)}
 .sq.lab{width:auto;height:auto;max-width:100%;padding:2px 5px;border-radius:6px;font:500 10.5px/1.3 var(--mono);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;font-size:13.5px;color:var(--mute)}
 .legend li{display:inline-flex;align-items:center;gap:8px}
@@ -416,8 +417,8 @@ footer a{color:inherit}
   <nav aria-label="On this page">
     <a href="#glance">Six flows</a>
     <a href="#story">Follow one</a>
-    <a href="#records">Records</a>
     <a href="#words">In their words</a>
+    <a href="#records">Records</a>
     <a class="out" href="explorer.html">Full grid &rarr;</a>
   </nav>
 </div></header>
@@ -436,7 +437,7 @@ footer a{color:inherit}
   </div>
   <div class="task" aria-label="The task every flow is given">
     <div class="lbl"><span>The task</span><span>Given to all six</span></div>
-    <p class="prompt"><i aria-hidden="true">&rsaquo;</i><span>add CSV export to the Invoices page<span class="caret" aria-hidden="true"></span></span></p>
+    <p class="prompt"><i aria-hidden="true">&rsaquo;</i><span>let customers pay an invoice online by card<span class="caret" aria-hidden="true"></span></span></p>
     <p class="sub">What you type first, in each</p>
     <ol id="cast"></ol>
   </div>
@@ -448,7 +449,7 @@ footer a{color:inherit}
   <div class="sech">
     <p class="eyebrow">The shape of each flow</p>
     <h2>Six flows at a glance</h2>
-    <p>One row per collection, one mark per step: yellow is what you type, the rest runs without you.</p>
+    <p>One row per collection, one mark per step: <span class="key t-manual">yellow</span> is what you type, the rest runs without you.</p>
   </div>
   <div class="gl" id="gl"></div>
   <ul class="legend" id="legend"></ul>
@@ -469,17 +470,6 @@ footer a{color:inherit}
   <div class="wrap"><div class="story" id="grid" aria-live="polite"></div></div>
 </section>
 
-<section class="sec" id="records"><div class="wrap">
-  <div class="sech">
-    <p class="eyebrow">What is left when the session ends</p>
-    <h2>Where each one keeps its records</h2>
-    <p>A run of ten or fifteen steps has to keep the intent, the plan and the decisions somewhere. Where a record lives decides who can read it later: the next session, a reviewer, or nobody. Each record opens in the full grid with the step that writes it and the steps that read it.</p>
-  </div>
-  <div class="kinds" id="kinds" role="group" aria-label="Kind of record"></div>
-  <div class="rec" id="rec"></div>
-  <p class="recnote" id="recnote"></p>
-</div></section>
-
 <section class="sec" id="words"><div class="wrap">
   <div class="sech">
     <p class="eyebrow">Why they built it that way</p>
@@ -488,6 +478,17 @@ footer a{color:inherit}
   </div>
   <div class="tabs" id="tabs" role="group" aria-label="Question"></div>
   <div class="words" id="wordsgrid"></div>
+</div></section>
+
+<section class="sec" id="records"><div class="wrap">
+  <div class="sech">
+    <p class="eyebrow">What is left when the session ends</p>
+    <h2>Where each one keeps its records</h2>
+    <p>A run of ten to twenty steps has to keep the intent, the plan and the decisions somewhere. Where a record lives decides who can read it later: the next session, a reviewer, or nobody. Each record opens in the full grid with the step that writes it and the steps that read it.</p>
+  </div>
+  <div class="kinds" id="kinds" role="group" aria-label="Kind of record"></div>
+  <div class="rec" id="rec"></div>
+  <p class="recnote" id="recnote"></p>
 </div></section>
 
 <section class="deeper"><div class="wrap">
@@ -550,12 +551,12 @@ const artChip=a=>`<span class="art wh-${a.where}" title="${esc(WHERE[a.where][0]
 function renderWelcome(){
   $("#cast").innerHTML=SYS.map(s=>{const r=D.repos[s],o=opening(s);
     return `<li><button type="button" data-flow="${s}" data-top="1" aria-label="Follow ${esc(r.name)}"><b>${esc(r.name)}</b><small>${esc(r.author)}</small>${o?`<code><i aria-hidden="true">&rsaquo;</i>${esc(o)}</code>`:""}</button></li>`}).join("");
-  const nN=Object.keys(D.nodes).length,nE=D.edges.length,nQ=D.edges.filter(e=>e.q).length,nV=Object.keys(V.quotes).length,nS=Object.keys(V.sources).length;
+  const nN=Object.keys(D.nodes).length,nV=Object.keys(V.quotes).length;
   const steps=SYS.map(s=>run(s).length),lo=Math.min(...steps),hi=Math.max(...steps);
   $("#why").innerHTML=`
-    <a href="#glance"><h2>See what you would type</h2><p>The same request takes <b>${lo}</b> to <b>${hi}</b> steps depending on the collection. Each flow shows which steps are yours and which run without you.</p><span class="go">Compare all six &darr;</span></a>
-    <a href="#story" data-mechon><h2>Check what makes each step happen</h2><p>Something moves the work from one step to the next: you type a command, a skill names the next skill, the agent picks one from its description, or a subagent is spawned. For <b>${nQ}</b> of the <b>${nE}</b> handoffs traced here, you can read the exact line in the collection's own files that causes it.</p><span class="go">Follow a flow with those lines shown &darr;</span></a>
-    <a href="#words"><h2>Hear why it was built that way</h2><p><b>${nV}</b> quotes from <b>${nS}</b> talks, interviews and posts by the people behind the six collections.</p><span class="go">Read their words &darr;</span></a>`;
+    <a href="#glance"><h2>Where you sit in the loop</h2><p>Of <b>${lo}</b> to <b>${hi}</b> steps, which are yours and which run without you.</p><span class="go">Compare all six &darr;</span></a>
+    <a href="#story" data-mechon><h2>How the work moves</h2><p>What hands each step to the next, down to the source line.</p><span class="go">Follow a flow &darr;</span></a>
+    <a href="#words"><h2>The beliefs behind each flow</h2><p>Its author's thinking, in <b>${nV}</b> sourced quotes.</p><span class="go">Read their words &darr;</span></a>`;
   $("#deepp").textContent=`The worked example uses ${steps.reduce((a,b)=>a+b,0)} of the ${nN} steps. The full grid lays all of them out in ${D.phases.length} phase lanes, draws every handoff as a wire, and opens the source file behind each step beside it. Every step on this page links to its place there.`;
   $("#srcs").innerHTML=SYS.map(s=>{const r=D.repos[s];return `<li><a href="https://github.com/${esc(r.repo)}" target="_blank" rel="noopener">${esc(r.repo)} &nearr;</a><span>${esc(r.sha)} &middot; ${esc(r.date)}</span></li>`}).join("");
 }

@@ -26,7 +26,7 @@ def node(id, author, title, trigger, how, chains="", files=(), sub=None, note=""
 
 # ---------------- pstack ----------------
 node("p_mode", "pstack", "/poteto-mode", "manual",
-     "You type it with the intent: “/poteto-mode add CSV export to the Invoices page”. Its frontmatter sets disable-model-invocation: true, so the agent never loads it on its own.",
+     "You type it with the intent: “/poteto-mode let customers pay an invoice online by card”. Its frontmatter sets disable-model-invocation: true, so the agent never loads it on its own.",
      "Restates the goal, then matches the task to a playbook and copies that playbook's steps into the todo list. Its Non-negotiables also wire standing triggers: prose → unslop, PR descriptions → technical-writing, before commit → deslop, before review → no-comments, long or unattended work → show-me-your-work.",
      [P+"skills/poteto-mode/SKILL.md", P+"skills/poteto-mode/worker.md"])
 node("p_feature", "pstack", "Feature playbook", "chained",
@@ -35,7 +35,7 @@ node("p_feature", "pstack", "Feature playbook", "chained",
      [P+"skills/poteto-mode/playbooks/feature.md"])
 node("p_how", "pstack", "Trace the subsystem", "chained",
      "Feature step 1: “Trace the affected subsystem.” The step names no skill. pstack ships a /how skill for this, but its model invocation is disabled and the playbook doesn't point to it, so it only runs if you type it.",
-     "The agent reads the invoices code itself, then the playbook moves on to architect.",
+     "The agent reads the invoices and billing code itself, then the playbook moves on to architect.",
      [P+"skills/how/SKILL.md"], note="The file shown is the /how skill, for reference. The current Feature playbook does not call it.")
 node("p_arch", "pstack", "/architect", "chained",
      "Feature step 2: “`architect` for the shape.” Also a standing trigger in poteto-mode: “Across a function boundary → architect”.",
@@ -399,17 +399,17 @@ for s in ("as_cr", "as_sec", "as_test"):
     edge("a_ship", s, "spawn", "Phase A fan-out", q=(SHIP, "Spawn three subagents concurrently using the Agent tool."))
     edge(s, "a_decision", "step", "Phase B merge", q=(SHIP, "The main agent merges in Phase B."))
 
-# Walk-through: one example run per system, "add CSV export to the Invoices page".
+# Walk-through: one example run per system, "let customers pay an invoice online by card".
 RUNS = {
     "pstack": [
-        ("p_mode", "You type “/poteto-mode add CSV export to the Invoices page”. The agent restates the goal and the smallest change that meets it."),
+        ("p_mode", "You type “/poteto-mode let customers pay an invoice online by card”. The agent restates the goal and the smallest change that meets it."),
         ("p_feature", "It matches the task to the Feature playbook and copies the eight steps into its todo list."),
-        ("p_how", "Step 1: it traces the invoices code itself. The step names no skill."),
-        ("p_arch", "Step 2 names architect, so the agent opens architect's SKILL.md as a file and sketches the export's shape."),
+        ("p_how", "Step 1: it traces the invoices and billing code itself. The step names no skill."),
+        ("p_arch", "Step 2 names architect, so the agent opens architect's SKILL.md as a file and sketches the payment flow: checkout, webhook, paid status."),
         ("p_checkpoint", "Step 3: it writes the throughput checkpoint as four todo items."),
         ("p_impl", "Step 4: it delegates the code to a subagent with file paths, the data shape and success criteria."),
         ("ps_agent", "A poteto-agent writes the diff. The parent reviews it."),
-        ("p_verify", "Steps 5–6: it runs the export on the real page, then rebases into small ordered commits."),
+        ("p_verify", "Steps 5–6: it pays a test invoice on the real page with a test card, then rebases into small ordered commits."),
         ("p_openpr", "Step 8: it runs the Opening a PR playbook. No command is needed."),
         ("p_deslop", "Before commit: /deslop over the diff, or a manual reread outside Cursor."),
         ("p_nocomments", "Before review: no-comments spawns Comment Sicko."),
@@ -419,9 +419,9 @@ RUNS = {
         ("p_babysit", "Later, you ask for PR status and the Babysit playbook takes over."),
     ],
     "pocock": [
-        ("m_grill", "You type “/grill-with-docs CSV export on Invoices”. Its body is one line that calls two skills."),
+        ("m_grill", "You type “/grill-with-docs pay invoices by card”. Its body is one line that calls two skills."),
         ("m_grilling", "grilling asks one question at a time until every branch of the design is settled."),
-        ("m_domain", "domain-modeling updates GLOSSARY.md and offers an ADR only if the decision qualifies."),
+        ("m_domain", "domain-modeling adds Payment to GLOSSARY.md. The provider choice is hard to reverse and a real trade-off, so it offers an ADR."),
         ("m_spec", "You type /to-spec. It turns the conversation into a spec on the tracker."),
         ("m_tickets", "You type /to-tickets. The spec becomes tracer-bullet tickets with blocking edges."),
         ("m_impl", "You type /implement #ticket."),
@@ -434,13 +434,13 @@ RUNS = {
     ],
     "osmani": [
         ("a_meta", "using-agent-skills may load first from its description. Its session-start hook isn't wired on Claude Code."),
-        ("a_spec", "You type “/spec CSV export on Invoices”. It asks questions and writes SPEC.md."),
+        ("a_spec", "You type “/spec pay invoices by card”. It asks questions and writes SPEC.md."),
         ("a_plan", "You type /plan. It writes tasks/plan.md and tasks/todo.md and waits for your review."),
         ("a_build", "You type /build (or /build auto). It works one task at a time."),
         ("a_tdd", "/build invokes test-driven-development: RED, GREEN, full suite, commit."),
         ("a_review", "You type /review. Five axes, findings labelled Critical to Nit."),
         ("a_git", "git-workflow-and-versioning loads from its description when committing or opening a PR."),
-        ("a_adr", "documentation-and-adrs loads if the change carries an architecture decision."),
+        ("a_adr", "documentation-and-adrs loads from its description: picking a payment provider is an architecture decision worth an ADR."),
         ("a_ship", "You type /ship."),
         ("a_launch", "/ship invokes shipping-and-launch for the pre-launch checklist."),
         ("as_cr", "/ship spawns code-reviewer, security-auditor and test-engineer in one turn."),
@@ -569,14 +569,14 @@ edge("g_pr", "g_retro", "you", "weekly", q=(G + "retro/SKILL.md", "Weekly engine
 edge("g_pr", "g_learn", "you", "you type /learn", q=(G + "learn/SKILL.md", "Manage project learnings."))
 
 RUNS["gstack"] = [
-    ("g_office", "You type “/office-hours CSV export on Invoices”. It pushes back on the framing and writes a design doc. No code yet."),
+    ("g_office", "You type “/office-hours pay invoices by card”. It pushes back on the framing and writes a design doc. No code yet."),
     ("g_design", "The design doc goes to ~/.gstack/projects/<slug>/, with the approaches considered and the one recommended."),
     ("g_autoplan", "You type /autoplan. It reads the design doc and runs the plan reviews in order."),
-    ("g_planrev", "It opens the CEO and eng review skills as files (design only with UI scope) and brings you the taste calls in one approval."),
+    ("g_planrev", "The pay page gives it UI scope, so it opens the CEO, design and eng review skills as files and brings you the taste calls in one approval."),
     ("g_build", "You approve the plan and say build. Your own agent writes the code."),
     ("g_review", "You type /review on the diff."),
     ("gs_army", "Specialist subagents, an adversarial pass and an outside voice review it. The Stop hook won't let /review finish without them."),
-    ("g_qa", "You type /qa with the staging URL. It reproduces a bug in a browser, fixes it and adds a test."),
+    ("g_qa", "You type /qa with the staging URL. It pays a test invoice in a browser, finds a bug, fixes it and adds a test."),
     ("g_ship", "You type /gstack-ship."),
     ("g_s_tests", "It merges the base branch, runs the tests and audits coverage."),
     ("g_s_scope", "It checks the plan's items against the diff for drift."),
@@ -1024,13 +1024,13 @@ loop("speckit", ["s_implement", "s_converge"], "↺ until converged",
 RUNS["speckit"] = [
     ("s_init", "Once: you run `specify init . --integration claude`. The /speckit-* skills land in .claude/skills/."),
     ("s_constitution", "Once per project: /speckit-constitution with your principles. It writes .specify/memory/constitution.md."),
-    ("s_specify", "You type “/speckit-specify Add CSV export to the Invoices page”. With the git extension, a hook first creates the branch. It writes specs/001-invoice-csv-export/spec.md and asks at most 3 questions."),
-    ("s_clarify", "You type /speckit-clarify. It asks up to 5 questions (which columns? current filters only?) and records each answer under ## Clarifications."),
+    ("s_specify", "You type “/speckit-specify Let customers pay an invoice online by card”. With the git extension, a hook first creates the branch. It writes specs/001-invoice-card-payment/spec.md and asks at most 3 questions."),
+    ("s_clarify", "You type /speckit-clarify. It asks up to 5 questions (which provider? partial payments?) and records each answer under ## Clarifications."),
     ("s_plan", "You type “/speckit-plan” with your stack. It writes plan.md, research.md, data-model.md, contracts/ and quickstart.md."),
-    ("s_tasks", "You type /speckit-tasks. tasks.md lists setup, then a phase for the export story."),
+    ("s_tasks", "You type /speckit-tasks. tasks.md lists setup, foundational work, then a phase per user story: pay by card, invoice marked paid."),
     ("s_analyze", "You type /speckit-analyze. It reports gaps across spec, plan and tasks and changes nothing."),
     ("s_implement", "You type /speckit-implement. It works through tasks.md phase by phase and ticks each task [X]."),
-    ("s_converge", "You type /speckit-converge. It finds, say, the date filter ignored and appends a Phase N: Convergence task. You run implement and converge again until it reports Converged."),
+    ("s_converge", "You type /speckit-converge. It finds, say, the webhook signature never checked and appends a Phase N: Convergence task. You run implement and converge again until it reports Converged."),
     ("s_nopr", "It recommends review and a PR. You open the PR yourself."),
 ]
 
@@ -1193,17 +1193,23 @@ edge("b_done", "b_retro", "you", "all stories finished", q=(BROUTE, 'when = "All
 edge("b_retro", "b_close", "you", "you ask Sofia to close", q=(BRETRO + "workflow.md", "Closing the epic is Sofia's (`bmad-agent-po`), confirmed by the user."))
 
 RUNS["bmad"] = [
-    ("b_router", "You type “/bmad add CSV export to the Invoices page”. It reads the installed routing: one bounded story."),
-    ("b_spec", "It names bmad-build, or Sofia for a backlog ticket. You take Sofia in a fresh chat. SPEC sizes it Standalone and writes one Refined Story under backlog/."),
-    ("b_build", "In a fresh chat you type /bmad-build with the story. SKILL.md renders the workflow."),
+    ("b_router", "You type “/bmad let customers pay an invoice online by card”. It reads the installed routing: one capability, several stories, so an epic. It recommends John in a fresh chat."),
+    ("b_john", "In a fresh chat you ask John. He offers the prd-epic template."),
+    ("b_facilitate", "bmad-facilitate coaches the PRD with you, writes it to its run folder, reviews it, then asks bmad what comes next: Sofia, in a fresh chat."),
+    ("b_spec", "Sofia's SPEC sizes it Epic and distills the PRD into epic-invoice-card-payments/ with R<n> requirements and Done when."),
+    ("b_winston", "Payments and the webhook are shared contracts with no architecture doc, so Sofia offers Winston in a fresh chat. He writes arch-epic against the live code. (She offers Sally for the pay page too; here you skip her.)"),
+    ("b_tickets", "Back with Sofia, TICKETS slices the epic into journeys: pay an invoice by card, then the invoice marked paid from the webhook."),
+    ("b_build", "In a fresh chat you type /bmad-build with the first story. SKILL.md renders the workflow."),
     ("b_s_clarify", "Step 1 reads the story in full, checks the tree is clean and sets the plan path beside the story."),
-    ("b_s_plan", "Step 2: subagents map the invoices code. The estimate is over 100 lines, so the route is full. The plan gets a Code Map, tasks and an I/O matrix."),
+    ("b_s_plan", "Step 2: subagents map the billing code. The estimate is over 100 lines, so the route is full. The plan gets a Code Map, tasks and an I/O matrix."),
     ("b_s_approve", "Checkpoint 1: you approve and continue. The intent block is now frozen."),
     ("b_s_impl", "Step 3: a context-free subagent implements from the plan alone and runs its Verification commands."),
     ("b_s_review", "Step 4: the quick lens reviews the diff. The parent verifies each finding and logs it; a patch goes back to the same implementer, a pre-existing bug goes to deferred-work.md."),
     ("b_s_present", "Step 5: the plan is set to built and the change is committed locally. Nothing is pushed."),
     ("b_pr", "It offers a PR in one line. You say yes; it pushes and opens one. No file sets the body."),
-    ("b_done", "After you accept the change, you tell Sofia. She marks the story done and commits."),
+    ("b_done", "You tell Sofia the story is accepted; she marks it done. The webhook story runs the same loop in a new chat."),
+    ("b_retro", "With both stories done, you run bmad-retrospective: it checks the whole epic's diff against Done when."),
+    ("b_close", "You ask Sofia to close the epic."),
 ]
 
 loop("bmad", ["b_build", "b_s_clarify", "b_s_plan", "b_s_approve", "b_s_impl", "b_s_review", "b_s_present", "b_done"], "× per story",
