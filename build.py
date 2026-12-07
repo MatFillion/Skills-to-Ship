@@ -74,7 +74,7 @@ def split_fm(text):
 def head_commit(prefix):
     repo = SRC + prefix
     sha = subprocess.check_output(["git", "-C", repo, "rev-parse", "HEAD"]).decode().strip()
-    date = subprocess.check_output(["git", "-C", repo, "log", "-1", "--format=%cs"]).decode().strip()
+    date = subprocess.check_output(["git", "-C", repo, "log", "-1", "--format=%cs", "--", "."]).decode().strip()  # "." so a subfolder gets its own date
     return sha, date
 
 SHAS = {k: head_commit(r["prefix"]) for k, r in REPOS.items()}
@@ -103,7 +103,7 @@ for n in NODES.values():
             fm_out[k] = v if isinstance(v, (str, bool, int)) else json.dumps(v)
         files[p] = {
             "rel": rel,
-            "url": f"https://github.com/{REPOS[author]['repo']}/blob/{SHAS[author][0]}/{rel}",
+            "url": f"https://github.com/{REPOS[author]['repo']}/blob/{SHAS[author][0]}/{REPOS[author].get('subdir', '')}{rel}",
             "fm": fm_out,
             "html": html,
             "lines": text.count("\n") + 1,
@@ -141,7 +141,7 @@ def cite(path, quote):
     a = author_of(path)
     rel = path[len(REPOS[a]["prefix"]):]
     return dict(file=rel, text=quote, line=line,
-                url=f"https://github.com/{REPOS[a]['repo']}/blob/{SHAS[a][0]}/{rel}#L{line}")
+                url=f"https://github.com/{REPOS[a]['repo']}/blob/{SHAS[a][0]}/{REPOS[a].get('subdir', '')}{rel}#L{line}")
 
 # Evidence: every quoted line must be in its file. Record the line for a pinned GitHub link.
 edges = []
@@ -160,7 +160,8 @@ for k, r in REPOS.items():
     sha, date = SHAS[k]
     sha = sha[:7]
     lic = open(SRC + r["prefix"] + "LICENSE", encoding="utf-8").read()
-    repos[k] = {**{x: r[x] for x in ("name", "author", "repo", "model", "summary")}, "sha": sha, "date": date, "license": lic,
+    repos[k] = {**{x: r[x] for x in ("name", "author", "repo", "model", "summary")}, "label": r["repo"] + ("/" + r["subdir"].rstrip("/") if r.get("subdir") else ""),
+                "home": f"https://github.com/{r['repo']}" + (f"/tree/main/{r['subdir'].rstrip('/')}" if r.get("subdir") else ""), "sha": sha, "date": date, "license": lic,
                 "on": r.get("default_on", True)}
 
 # Authors' quotes: re-check each against its local transcript when research/transcripts/ exists.

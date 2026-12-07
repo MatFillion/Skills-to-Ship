@@ -9,7 +9,7 @@ clone() { # dir repo sha
     git -C "src/$1" fetch -q --depth 1 origin "$3" && git -C "src/$1" checkout -q FETCH_HEAD
   fi
 }
-clone backnotprop_pstack       backnotprop/pstack       9e1b31e7a05b8ce1fa67f581bdcee5868e671643
+clone cursor_plugins           cursor/plugins           dc596cc050ee187d0a3d67360e764e4c8238f543  # pstack is its pstack/ folder
 clone mattpocock_skills        mattpocock/skills        fe3b143d813e0d9f0b22531e4e4c5f239745d643
 clone addyosmani_agent-skills  addyosmani/agent-skills  e997ac5b9a74eab332d5e9793bb38a38c8cfdd74
 clone garrytan_gstack          garrytan/gstack          02c2f7ac17b0b05176b5a9ef71d31df6cb376ae7

@@ -1,20 +1,20 @@
 # Node and edge definitions for the skill-chaining explorer.
 # Paths are relative to src/ (cloned by setup.sh).
 
-P = "backnotprop_pstack/"
+P = "cursor_plugins/pstack/"  # pstack is a folder of Cursor's plugins repo; REPOS["pstack"]["subdir"] carries that into links
 M = "mattpocock_skills/"
 A = "addyosmani_agent-skills/"
 
 REPOS = {
-    "pstack": {"name": "pstack", "author": "Lauren Tan (poteto)", "repo": "backnotprop/pstack", "prefix": P,
+    "pstack": {"name": "pstack", "author": "Lauren Tan (poteto)", "repo": "cursor/plugins", "subdir": "pstack/", "prefix": P,
                "model": "One router skill",
-               "summary": "You type /poteto-mode once. It picks a playbook, and the playbook names every skill to read next, so the chain runs on its own until a ready PR is open. Almost every skill sets disable-model-invocation: true, so nothing loads unless a loaded file points at it."},
-    "pocock": {"name": "matt-pocock", "author": "Matt Pocock", "repo": "mattpocock/skills", "prefix": M,
+               "summary": "You type /poteto-mode once. It picks a playbook; the playbook's steps and poteto-mode's standing triggers name the skills to read, so the chain runs on its own until a ready PR is open. Almost every skill sets disable-model-invocation: true, so nothing loads unless a loaded file points at it."},
+    "pocock": {"name": "mattpocock-skills", "author": "Matt Pocock", "repo": "mattpocock/skills", "prefix": M,
                "model": "Handoffs through files and the tracker",
-               "summary": "You type a command at each phase. Each one writes an artifact (glossary, ADRs, spec, tickets, commits) that the next command reads. Inside a phase, skills call each other explicitly with \"Call the Skill tool with …\"."},
+               "summary": "You type a command at each phase. Each one leaves an artifact (glossary, ADRs, spec, tickets, commits) for the steps after it; grilling, spec and tickets also share one context window. Inside a phase, skills call each other explicitly with \"Call the Skill tool with …\"."},
     "osmani": {"name": "agent-skills", "author": "Addy Osmani", "repo": "addyosmani/agent-skills", "prefix": A,
                "model": "One command per phase",
-               "summary": "Each slash command is a thin prompt that says \"Invoke the X skill\". You move the work from phase to phase. Helper skills load from their descriptions, and /ship is the one place the flow fans out to subagents."},
+               "summary": "Most slash commands open with \"Invoke the X skill\" and add a short checklist. You move the work from phase to phase. Helper skills load from their descriptions, and /ship is the only command that fans out to several subagents in parallel."},
 }
 
 # trigger: manual | chained | model | sub | outcome | hook
@@ -59,35 +59,35 @@ node("p_interrogate", "pstack", "/interrogate", "chained",
      [P+"skills/interrogate/SKILL.md"])
 node("p_smyw", "pstack", "/show-me-your-work", "chained",
      "Runs alongside, not as a step. poteto-mode: “Long or unattended work → show-me-your-work”. You can also type it.",
-     "Appends one TSV row per decision (ts, phase, decision, why, evidence, result). Before handoff, a model from another vendor audits the trail and the reply ends with an Attention section.",
+     "Appends one TSV row per decision (ts, phase, decision, why, evidence, result). Before handoff the agent audits the log against its transcript, then a model from another vendor reads the trail and flags what needs your attention; the reply ends with an Attention section.",
      [P+"skills/show-me-your-work/SKILL.md"])
 node("p_openpr", "pstack", "Opening a PR playbook", "chained",
-     "Feature step 8: “run the Opening a PR procedure”. Every code playbook ends here, so no command is needed.",
+     "Feature step 8: “Run Opening a PR.” Every code playbook ends here, so no command is needed.",
      "Work in a worktree off trunk, rebase into small landable commits, run /deslop before commit, then open the PR ready (not draft). no-comments, technical-writing and unslop join through poteto-mode's standing triggers. It does not start a babysit.",
      [P+"skills/poteto-mode/playbooks/opening-a-pr.md"])
 node("p_deslop", "pstack", "/deslop", "chained",
-     "Named by Opening a PR (“Run /deslop from cursor-team-kit over the diff before commit”) and by poteto-mode. It ships in Cursor's cursor-team-kit, not in pstack.",
-     "Outside Cursor, poteto-mode's Harness section says: reread the diff before commit and cut AI slop yourself.",
-     [], note="Not in this repo: it comes from Cursor's cursor-team-kit plugin. The Harness section of poteto-mode gives the fallback.")
+     "Named by Opening a PR (“Run /deslop from cursor-team-kit over the diff before commit”) and by poteto-mode. It ships in the cursor-team-kit plugin, not in pstack.",
+     "Checks the diff against main and removes AI-generated slop introduced in the branch. pstack names no fallback: its README says to install cursor-team-kit alongside pstack for the full set.",
+     [], note="Not in pstack: /deslop comes from cursor-team-kit, the plugin next to pstack in the same cursor/plugins repository.")
 node("p_nocomments", "pstack", "/no-comments", "chained",
-     "A standing trigger in poteto-mode's Non-negotiables: “Before review → no-comments”. It fires whenever review is next, so it rides along with Opening a PR.",
+     "A standing trigger in poteto-mode's Non-negotiables: “Before review → no-comments”. No playbook step calls it; Opening a PR names only /deslop. It is shown here because review is next. The Autopilot playbook gives the order: the slop-strip, then the /no-comments pass.",
      "Spawns the Comment Sicko subagent, fixes accepted findings, and offers encodings (lint, type, test) for constraints a comment claimed.",
      [P+"skills/no-comments/SKILL.md"])
 node("p_writing", "pstack", "/technical-writing + /unslop", "chained",
-     "Standing triggers in poteto-mode: “Prose, your reply included → unslop. Docs, PR descriptions, commit messages → technical-writing.”",
+     "Standing triggers in poteto-mode: “Prose, your reply included → unslop. Docs, PR descriptions, commit messages → technical-writing.” They apply to every commit message and reply in the run, not only to the PR.",
      "Produces the title (type(scope): subject) and the briefing-style body.",
      [P+"skills/technical-writing/SKILL.md", P+"skills/unslop/SKILL.md"])
 node("p_pr", "pstack", "PR opened", "outcome",
-     "End of the Opening a PR procedure.",
+     "End of Opening a PR.",
      "A one-minute briefing under 40 lines, empty headings dropped: Why · What changed · Scope · Tradeoffs (only rejected alternatives a reviewer would ask about) · Blast Radius · Verification. Evidence logs go in a linked file or comment (worker.md).",
      [P+"skills/poteto-mode/playbooks/opening-a-pr.md", P+"skills/poteto-mode/worker.md"])
 node("p_babysit", "pstack", "Babysit playbook", "manual",
      "You ask for PR status; poteto-mode routes it (“PR status → the Babysit playbook”). Opening a PR states: “Opening a PR does not start a babysit.”",
-     "Declares a mode (drive, threads-only, check), then clears conflicts, threads, CI in that order. Never merges.",
+     "Declares a mode (drive, threads-only, check), then takes blockers in order: conflicts, threads, CI. A conflict is reported, not resolved: it never rebases or force-pushes. Never merges.",
      [P+"skills/poteto-mode/playbooks/babysit.md"])
 node("p_ship", "pstack", "Shipping playbook", "manual",
      "You ask to land; poteto-mode routes it (“Landing a green stack → the Shipping playbook”).",
-     "One independent verifier subagent per PR posts PASS / FAIL; only the contiguous verified run lands, bottom-up.",
+     "One independent verifier per PR posts PASS, PASS+NOTES or FAIL; only the contiguous verified run lands, bottom-up.",
      [P+"skills/poteto-mode/playbooks/shipping.md"])
 node("p_reflect", "pstack", "/reflect", "manual",
      "You type it (“Use when the user says reflect”). Model invocation is disabled.",
@@ -104,16 +104,16 @@ node("ps_agent", "pstack", "poteto-agent (single owner)", "sub",
      [P+"agents/poteto-agent.md", P+"skills/poteto-mode/worker.md"])
 node("ps_arena_impl", "pstack", "/arena runners ×N + cross-judge", "sub",
      "Feature step 4, when the implementation has multiple valid shapes.",
-     "N candidates in parallel, a cross-judge picks a base, strongest parts of the losers are grafted in.",
+     "N candidates in parallel. A cross-judge from another vendor scores them and recommends a base; the parent picks, then grafts in the strongest parts of the losers.",
      [P+"skills/arena/SKILL.md"])
 node("ps_adversaries", "pstack", "Adversary panel (multi-model)", "sub",
-     "interrogate's Fan out section spawns each adversary as a general-purpose subagent, one per model in the review panel.",
+     "interrogate's Fan out section spawns each adversary as a generalPurpose subagent, one per model in the review panel.",
      "Each adversary must prove a finding with a run; the parent reruns each command to verify.",
      [P+"skills/interrogate/SKILL.md"])
 node("ps_sicko", "pstack", "Comment Sicko", "sub",
      "Spawned by no-comments.",
-     "Read-only comment reviewer; the parent fixes accepted findings.",
-     [P+"agents/comment-sicko.md", P+"skills/no-comments/references/comment-sicko.md"])
+     "Deletes the comments that fail its keep list and flags code to reshape; it never writes application code. The parent checks its report and diff, then fixes accepted findings.",
+     [P+"agents/comment-sicko.md"])
 node("ps_verifier", "pstack", "Verifier per PR", "sub",
      "Shipping step 1: “One verifier per PR … Only a verdict from an agent that did not write the code counts.”",
      "Runs the change as a user would and posts PASS, PASS+NOTES or FAIL on the PR.",
@@ -126,31 +126,31 @@ node("m_grill", "pocock", "/grill-with-docs", "manual",
      [M+"skills/engineering/grill-with-docs/SKILL.md"])
 node("m_grilling", "pocock", "grilling", "chained",
      "Called by grill-with-docs. It has no disable flag, so the agent can also load it from its description when you say “grill me”.",
-     "One question at a time until every branch of the design is resolved.",
+     "Works the design tree in rounds: each round asks every question whose prerequisites are settled, numbered and with a recommended answer, then waits for yours.",
      [M+"skills/productivity/grilling/SKILL.md"])
 node("m_domain", "pocock", "domain-modeling", "chained",
      "Called by grill-with-docs. Also model-invocable: “Use when discussing codebase terminology, writing or editing a GLOSSARY.md, or recording or editing an ADR.”",
      "Updates GLOSSARY.md inline and offers an ADR only when the decision is hard to reverse, surprising without context, and the result of a real trade-off.",
      [M+"skills/engineering/domain-modeling/SKILL.md", M+"skills/engineering/domain-modeling/ADR-FORMAT.md", M+"skills/engineering/domain-modeling/GLOSSARY-FORMAT.md"])
 node("m_spec", "pocock", "/to-spec", "manual",
-     "You type it after grilling. disable-model-invocation: true.",
-     "Synthesizes the conversation into a spec and publishes it to the issue tracker; no new interview.",
+     "You type it after grilling, when the build will span several sessions; ask-matt sends a single-session change straight to /implement. disable-model-invocation: true.",
+     "Synthesizes the conversation into a spec and publishes it to the configured tracker: GitHub or GitLab issues, or local markdown files under .scratch/. No new interview, but it confirms the test seams with you first.",
      [M+"skills/engineering/to-spec/SKILL.md"])
 node("m_tickets", "pocock", "/to-tickets", "manual",
      "You type it. disable-model-invocation: true.",
-     "Tracer-bullet tickets, each declaring its blocking edges, published to the tracker.",
+     "Tracer-bullet tickets, each declaring its blocking edges, published to the configured tracker once you approve the breakdown.",
      [M+"skills/engineering/to-tickets/SKILL.md"])
 node("m_impl", "pocock", "/implement #ticket", "manual",
-     "You type it with a ticket reference. disable-model-invocation: true.",
+     "You type it, usually with a ticket reference. disable-model-invocation: true.",
      "“Call the Skill tool with tdd where possible” → “Once done, commit your work” → “Then call the Skill tool with code-review … Commit any fixes on top.”",
      [M+"skills/engineering/implement/SKILL.md"])
 node("m_implspec", "pocock", "/implement-spec (alternative)", "manual",
      "You type it instead of /implement to build the whole spec at once.",
-     "Runs the ticket graph's frontier with implementer subagents (each calls tdd) on one integration branch, then calls code-review on that branch.",
+     "Runs the ticket graph's frontier with implementer subagents (each calls tdd) on one integration branch, then calls code-review on that branch. Where the tracker closes work through PRs, it opens a draft PR after the first merge and marks it ready after the review.",
      [M+"skills/engineering/implement-spec/SKILL.md"])
 node("m_tdd", "pocock", "tdd", "chained",
      "Called by /implement (and by each implementer subagent). Also model-invocable from its description.",
-     "Red-green-refactor, one vertical slice at a time.",
+     "The red → green loop, one vertical slice at a time. Refactoring is not part of the loop: it belongs to code-review.",
      [M+"skills/engineering/tdd/SKILL.md", M+"skills/engineering/tdd/tests.md", M+"skills/engineering/tdd/mocking.md"])
 node("m_commit", "pocock", "Commit", "outcome",
      "/implement: “Once done, commit your work to the current branch.”",
@@ -173,12 +173,12 @@ node("m_retro", "pocock", "/retro", "manual",
      "Suggests improvements to the agent's environment, most severe first.",
      [M+"skills/engineering/retro/SKILL.md"])
 node("ms_impl", "pocock", "Implementer subagents ×N", "sub",
-     "implement-spec step 4: “Use a fresh implementer subagent for each ticket, each in its own worktree.” A merger subagent folds each into the integration branch.",
+     "implement-spec step 4: “Use a fresh implementer subagent for each ticket, each in its own worktree on its own branch.” A merger subagent folds each into the integration branch.",
      "Each calls tdd, merges the integration tip, reports done; new frontier tickets start more implementers.",
      [M+"skills/engineering/implement-spec/SKILL.md"])
 node("ms_std", "pocock", "Standards sub-agent", "sub",
-     "code-review step 4: “Issue both sub-agent calls together.”",
-     "Does the code follow this repo's documented standards?",
+     "code-review step 4: “Issue both sub-agent calls together, in the foreground, and aggregate the reports they return.”",
+     "Does the code follow this repo's documented standards? It also carries a fixed baseline of Fowler code smells that applies even when the repo documents nothing.",
      [M+"skills/engineering/code-review/SKILL.md"])
 node("ms_spec", "pocock", "Spec sub-agent", "sub",
      "Spawned in parallel with Standards. Skipped if no spec exists.",
@@ -191,12 +191,12 @@ node("a_meta", "osmani", "using-agent-skills", "model",
      "Maps the task to the right skill and sets shared operating rules.",
      [A+"skills/using-agent-skills/SKILL.md", A+"hooks/session-start.sh"])
 node("a_spec", "osmani", "/spec", "manual",
-     "You type it with the intent. The command file says “Invoke the spec-driven-development skill.”",
+     "You type it with the intent. The command file says “Invoke the agent-skills:spec-driven-development skill.”",
      "Asks clarifying questions, writes SPEC.md (or a delta spec), and confirms with you before going further.",
      [A+".claude/commands/spec.md", A+"skills/spec-driven-development/SKILL.md"])
 node("a_interview", "osmani", "interview-me", "model",
-     "Loads from its description when the ask is underspecified (“build me X” without “for whom” or “why now”).",
-     "One question at a time until ~95% confident about the intent.",
+     "Loads from its description when the ask is underspecified (“build me X” without “for whom” or “why now”). The source places it before the spec: “before any plan, spec, or code exists”.",
+     "One question at a time until ~95% confident about the intent. It restates the intent, offers the spec as a next step and stops its turn; you choose.",
      [A+"skills/interview-me/SKILL.md"])
 node("a_plan", "osmani", "/plan", "manual",
      "You type it. The command invokes planning-and-task-breakdown.",
@@ -207,15 +207,19 @@ node("a_build", "osmani", "/build", "manual",
      "RED → GREEN → full suite → build → commit → mark task complete. Stops on blockers, high-risk changes or ambiguity.",
      [A+".claude/commands/build.md", A+"skills/incremental-implementation/SKILL.md"])
 node("a_tdd", "osmani", "test-driven-development", "chained",
-     "Invoked by /build (and by /test if you type it). Also model-invocable when implementing any logic.",
+     "Invoked by /build and by /test. Also model-invocable when implementing any logic.",
      "Red-green-refactor; Prove-It pattern for bugs.",
-     [A+"skills/test-driven-development/SKILL.md", A+".claude/commands/test.md"])
+     [A+"skills/test-driven-development/SKILL.md"])
+node("a_test", "osmani", "/test", "manual",
+     "You type it. It is the Verify phase in the README's lifecycle, between /build and /review. The command invokes test-driven-development.",
+     "New features: failing tests first, then the code, then refactor with tests green. Bugs: the Prove-It pattern, a test that reproduces the bug before the fix. Browser issues also invoke browser-testing-with-devtools.",
+     [A+".claude/commands/test.md", A+"skills/test-driven-development/SKILL.md"])
 node("a_helpers", "osmani", "Build helpers", "model",
      "Load from their descriptions as the task calls for them: designing an API, building UI, setting up context.",
      "api-and-interface-design · frontend-ui-engineering · context-engineering.",
      [A+"skills/api-and-interface-design/SKILL.md", A+"skills/frontend-ui-engineering/SKILL.md", A+"skills/context-engineering/SKILL.md"])
 node("a_review", "osmani", "/review", "manual",
-     "You type it. The command invokes code-review-and-quality and points to security-and-hardening and performance-optimization for two of its axes.",
+     "You type it; installed as a Claude Code plugin it is /agent-skills:review, because /review is a built-in. The command invokes code-review-and-quality and points to security-and-hardening and performance-optimization for two of its axes.",
      "Five axes; findings labelled Critical / Required / Optional / Nit with file:line.",
      [A+".claude/commands/review.md", A+"skills/code-review-and-quality/SKILL.md"])
 node("a_simplify", "osmani", "/code-simplify (optional)", "manual",
@@ -223,16 +227,16 @@ node("a_simplify", "osmani", "/code-simplify (optional)", "manual",
      "Behaviour-preserving simplification, tests after each change, then code-review-and-quality.",
      [A+".claude/commands/code-simplify.md", A+"skills/code-simplification/SKILL.md"])
 node("a_git", "osmani", "git-workflow-and-versioning", "model",
-     "Description: “Use when making any code change … committing, branching … opening or reviewing a pull request.”",
+     "Description: “Use when making any code change … committing, branching … opening or reviewing a pull request …”",
      "Atomic commits, ~100-line changes, descriptive messages, change summaries, changelog.",
      [A+"skills/git-workflow-and-versioning/SKILL.md"])
 node("a_adr", "osmani", "documentation-and-adrs", "model",
-     "Description: “Use when you need to document an architecture decision (ADR) … when shipping features.” /ship's merge phase also checks that ADRs exist.",
+     "Description: “Use when you need to document an architecture decision (ADR) … shipping features …”. /ship's merge phase also checks that ADRs exist.",
      "ADR template (Context, Decision, Alternatives Considered, Consequences), changelog, keep CLAUDE.md current.",
      [A+"skills/documentation-and-adrs/SKILL.md"])
 node("a_ship", "osmani", "/ship", "manual",
-     "You type it. The command opens with “Invoke the shipping-and-launch skill” and describes itself as a fan-out orchestrator.",
-     "Invokes shipping-and-launch, then Phase A spawns three persona subagents itself, in one turn. Phase B merges their reports in the main context. Phase C writes the decision and rollback plan.",
+     "You type it. The command opens with “Invoke the agent-skills:shipping-and-launch skill” and describes itself as a fan-out orchestrator.",
+     "Invokes shipping-and-launch, then Phase A spawns three persona subagents itself, in one turn (skipped only for a tiny, low-risk diff). Phase B merges their reports in the main context. Phase C writes the decision and rollback plan.",
      [A+".claude/commands/ship.md"])
 node("a_launch", "osmani", "shipping-and-launch", "chained",
      "Invoked by /ship. Also model-invocable when preparing a production deploy.",
@@ -261,7 +265,7 @@ KIND = {
     "p_how": "step", "p_checkpoint": "step", "p_impl": "step", "p_verify": "step",
     "p_deslop": "external", "p_writing": "skill",
     "a_spec": "command", "a_plan": "command", "a_build": "command", "a_review": "command",
-    "a_simplify": "command", "a_ship": "command", "a_helpers": "skill",
+    "a_simplify": "command", "a_ship": "command", "a_helpers": "skill", "a_test": "command",
 }
 
 # Phases shared by all three columns, so a row reads across systems.
@@ -300,10 +304,10 @@ COLUMNS = {
     },
     "osmani": {
         "start": [["a_meta"]],
-        "shape": [["a_spec", "a_interview"]],
+        "shape": [["a_interview"], ["a_spec"]],
         "plan": [["a_plan"]],
         "build": [["a_build"], ["a_tdd", "a_helpers"]],
-        "review": [["a_review"], ["a_simplify"]],
+        "review": [["a_test"], ["a_review"], ["a_simplify"]],
         "ship": [["a_git"], ["a_adr"], ["a_ship", "a_launch"], ["as_cr", "as_sec", "as_test"], ["a_decision"]],
         "merge": [],
         "wrapup": [],
@@ -346,14 +350,14 @@ edge("p_impl", "ps_arena_impl", "spawn", "several valid shapes", True, (FEAT, "W
 edge("ps_agent", "p_verify", "step", "steps 5–6", q=(FEAT, "5. Verify on the matching surface."))
 edge("ps_arena_impl", "p_verify", "step", "", True)
 edge("p_verify", "p_interrogate", "call", "if contested", True, (FEAT, "7. If the design is contested, `interrogate` before shipping."))
-edge("p_interrogate", "ps_adversaries", "spawn", "fan-out", q=(P + "skills/interrogate/SKILL.md", "Spawn each adversary as a general-purpose subagent"))
+edge("p_interrogate", "ps_adversaries", "spawn", "fan-out", q=(P + "skills/interrogate/SKILL.md", "Spawn each adversary as `generalPurpose`."))
 edge("ps_adversaries", "p_openpr", "step", "", True)
 edge("p_verify", "p_openpr", "call", "step 8", q=(FEAT, "8. Run **Opening a PR**."))
 edge("p_openpr", "p_deslop", "call", "before commit", q=(OPR, "Run `/deslop` from `cursor-team-kit` over the diff before commit."))
-edge("p_deslop", "p_nocomments", "call", "before review", q=(PM, "Before review → **no-comments**."))
+edge("p_mode", "p_nocomments", "call", "", q=(PM, "Before review → **no-comments**."))
 edge("p_nocomments", "ps_sicko", "spawn", "spawns", q=(P + "skills/no-comments/SKILL.md", 'Spawn `Task` with `subagent_type: "comment-sicko"`.'))
-edge("ps_sicko", "p_writing", "call", "PR description", q=(PM, "Docs, PR descriptions, commit messages → **technical-writing**."))
-edge("p_writing", "p_pr", "step", "opens ready PR", q=(OPR, "Open PRs ready, through the run's PR tool with `draft: false`."))
+edge("p_mode", "p_writing", "call", "", q=(PM, "Docs, PR descriptions, commit messages → **technical-writing**."))
+edge("p_openpr", "p_pr", "step", "opens ready PR", q=(OPR, "Open PRs ready, through the run's PR tool with `draft: false`."))
 edge("p_pr", "p_babysit", "you", "you ask for status", q=(PM, "PR status → the **Babysit** playbook"))
 edge("p_babysit", "p_ship", "you", "you ask to land", q=(PM, "Landing a green stack → the **Shipping** playbook."))
 edge("p_ship", "ps_verifier", "spawn", "one per PR", q=(P + "skills/poteto-mode/playbooks/shipping.md", "One verifier per PR"))
@@ -372,7 +376,7 @@ edge("ms_impl", "m_tdd", "call", "each calls tdd", q=(MIS, "calls the Skill tool
 edge("m_impl", "m_tdd", "call", "Skill tool", q=(MI, 'Call the Skill tool with "tdd" where possible, at pre-agreed seams.'))
 edge("m_tdd", "m_commit", "step", "then commit", q=(MI, "Once done, commit your work to the current branch."))
 edge("m_commit", "m_review", "call", "Skill tool", q=(MI, 'Then call the Skill tool with "code-review" to review the work.'))
-edge("ms_impl", "m_review", "call", "on the integration branch", q=(MIS, "call the Skill tool with `code-review` on the integration branch."))
+edge("m_implspec", "m_review", "call", "once, when all tickets are merged", q=(MIS, "call the Skill tool with `code-review` on the integration branch."))
 edge("m_review", "ms_std", "spawn", "parallel", q=(M + "skills/engineering/code-review/SKILL.md", "Both axes run as **parallel sub-agents**"))
 edge("m_review", "ms_spec", "spawn", "parallel", q=(M + "skills/engineering/code-review/SKILL.md", "Both axes run as **parallel sub-agents**"))
 edge("ms_std", "m_pr", "desc", "you ask for a PR body", q=(M + "skills/engineering/pr/SKILL.md", "Use when writing a PR body."))
@@ -382,13 +386,16 @@ edge("m_pr", "m_retro", "you", "you type /retro", q=(M + "skills/engineering/ret
 
 # ---------------- Osmani ----------------
 edge("a_meta", "a_spec", "you", "you type /spec", q=(A + ".claude/commands/spec.md", "Invoke the agent-skills:spec-driven-development skill."))
-edge("a_spec", "a_interview", "desc", "if underspecified", True, (A + "skills/interview-me/SKILL.md", "Use when an ask is underspecified"))
+edge("a_meta", "a_interview", "desc", "if underspecified", True, (A + "skills/interview-me/SKILL.md", "Use when an ask is underspecified"))
+edge("a_interview", "a_spec", "you", "intent confirmed: you choose the spec", True, (A + "skills/interview-me/SKILL.md", "hand off to `spec-driven-development` to write it down."))
 edge("a_spec", "a_plan", "you", "you type /plan", q=(A + ".claude/commands/plan.md", "Invoke the agent-skills:planning-and-task-breakdown skill."))
 edge("a_plan", "a_build", "you", "you type /build", q=(A + ".claude/commands/build.md", "Invoke the agent-skills:incremental-implementation skill"))
 edge("a_build", "a_tdd", "call", "invokes", q=(A + ".claude/commands/build.md", "alongside agent-skills:test-driven-development."))
 edge("a_build", "a_helpers", "desc", "as needed", True)
 edge("a_tdd", "a_review", "you", "you type /review", q=(A + ".claude/commands/review.md", "Invoke the agent-skills:code-review-and-quality skill."))
 edge("a_helpers", "a_review", "you", "")
+edge("a_tdd", "a_test", "you", "you type /test", True, (A + ".claude/commands/test.md", "Invoke the agent-skills:test-driven-development skill."))
+edge("a_test", "a_review", "you", "you type /review")
 edge("a_review", "a_simplify", "you", "optional", True, (A + ".claude/commands/code-simplify.md", "Invoke the agent-skills:code-simplification skill."))
 edge("a_review", "a_git", "desc", "when committing / opening a PR", True, (A + "skills/git-workflow-and-versioning/SKILL.md", "Use when committing, branching"))
 edge("a_simplify", "a_git", "desc", "", True)
@@ -411,21 +418,21 @@ RUNS = {
         ("ps_agent", "A poteto-agent writes the diff. The parent reviews it."),
         ("p_verify", "Steps 5–6: it pays a test invoice on the real page with a test card, then rebases into small ordered commits."),
         ("p_openpr", "Step 8: it runs the Opening a PR playbook. No command is needed."),
-        ("p_deslop", "Before commit: /deslop over the diff, or a manual reread outside Cursor."),
+        ("p_deslop", "Before commit: /deslop, from the cursor-team-kit plugin, runs over the diff."),
         ("p_nocomments", "Before review: no-comments spawns Comment Sicko."),
-        ("ps_sicko", "Comment Sicko flags comments; the parent fixes the accepted ones."),
+        ("ps_sicko", "Comment Sicko deletes comments and flags code to reshape; the parent checks its diff and fixes the accepted findings."),
         ("p_writing", "technical-writing and unslop shape the title and body."),
         ("p_pr", "The PR opens ready, not draft. The chain stops here."),
         ("p_babysit", "Later, you ask for PR status and the Babysit playbook takes over."),
     ],
     "pocock": [
         ("m_grill", "You type “/grill-with-docs pay invoices by card”. Its body is one line that calls two skills."),
-        ("m_grilling", "grilling asks one question at a time until every branch of the design is settled."),
+        ("m_grilling", "grilling asks in rounds: every question it can ask now, each with a recommended answer, until the design tree is settled."),
         ("m_domain", "domain-modeling adds Payment to GLOSSARY.md. The provider choice is hard to reverse and a real trade-off, so it offers an ADR."),
         ("m_spec", "You type /to-spec. It turns the conversation into a spec on the tracker."),
         ("m_tickets", "You type /to-tickets. The spec becomes tracer-bullet tickets with blocking edges."),
         ("m_impl", "You type /implement #ticket."),
-        ("m_tdd", "/implement calls tdd through the Skill tool: red, green, refactor."),
+        ("m_tdd", "/implement calls tdd through the Skill tool: red, then green. Refactoring waits for the review."),
         ("m_commit", "It commits to the current branch before any review."),
         ("m_review", "It calls code-review through the Skill tool."),
         ("ms_std", "Standards and Spec sub-agents run in parallel; fixes are committed on top."),
@@ -452,7 +459,7 @@ RUNS = {
 G = "garrytan_gstack/"
 REPOS["gstack"] = {"name": "gstack", "author": "Garry Tan", "repo": "garrytan/gstack", "prefix": G,
                    "model": "Commands, enforced by hooks",
-                   "summary": "You type a command per phase, as with agent-skills. /autoplan opens the plan reviews as files, /review fans out to specialist subagents, and /gstack-ship is a 22-step release pipeline. Hooks registered at setup block destructive commands and stop a skill from finishing until its declared outputs exist."}
+                   "summary": "You type a command per phase, as with agent-skills. /autoplan opens the plan reviews as files, /review fans out to specialist subagents, and /gstack-ship is a release pipeline numbered through Step 22. Hooks registered at setup ask before destructive commands and block a skill once if it tries to finish without its declared outputs."}
 
 OH, DH, AP = G + "office-hours/SKILL.md", G + "office-hours/sections/design-and-handoff.md", G + "autoplan/SKILL.md"
 RV, ARMY, SH, SS = G + "review/SKILL.md", G + "review/sections/review-army.md", G + "ship/SKILL.md", G + "ship/sections/"
@@ -463,15 +470,15 @@ node("g_office", "gstack", "/office-hours", "manual",
      "Challenges the premise before any solution. A hard gate forbids code: its only output is a design doc, or a decision memo. The doc lists Premises, Approaches Considered and a Recommended Approach.",
      [OH, DH])
 node("g_hooks", "gstack", "Hooks (set up by ./setup)", "hook",
-     "./setup registers them in ~/.claude/settings.json. They fire on events (a prompt, a shell command, the agent stopping), not because a skill names them.",
-     "Skill contracts (Stop hook, on by default): a skill that declares outputs can't finish without them. Destructive-command check (PreToolUse on Bash, on by default): /careful's check in every session. Skill routing (UserPromptSubmit, off by default): matches your prompt to a skill's triggers: list and names that skill.",
+     "./setup registers the ones that are switched on in ~/.claude/settings.json. They fire on events (a prompt, a shell command, the agent stopping), not because a skill names them.",
+     "Skill contracts (Stop hook, on by default): when a skill that declares outputs tries to stop without them, the hook blocks once and names what is missing; a second stop is allowed and logged as a miss. Destructive-command check (PreToolUse on Bash, on by default): /careful's check in every session. Skill routing (UserPromptSubmit, off by default): matches your prompt to a skill's triggers: list and names that skill.",
      [ROUTE, G + "careful/SKILL.md"])
 node("g_design", "gstack", "Design doc", "outcome",
-     "Written by /office-hours to ~/.gstack/projects/<slug>/, outside the repo. A copy can also go to docs/designs/ in the repo.",
+     "Written by /office-hours to ~/.gstack/projects/<slug>/, outside the repo. Inside a git repository it also writes a copy to docs/designs/, which you commit yourself.",
      "The handoff to planning: /autoplan reads its problem statement, constraints and chosen approach.",
      [DH])
 node("g_autoplan", "gstack", "/autoplan", "manual",
-     "You type it after /office-hours. Also model-invocable (“run all reviews”). It looks for the branch's design doc first.",
+     "You type it after /office-hours. It has no disable flag, but gstack's default setting auto-invokes only /office-hours, /review, /qa and /gstack-ship. It looks for the branch's design doc first.",
      "Runs the plan reviews in order and decides routine calls itself; only taste and scope calls come back to you, in one approval. A Claude adversarial subagent, and Codex if enabled, add outside voices.",
      [AP])
 node("g_planrev", "gstack", "CEO · design · DX · eng reviews", "chained",
@@ -483,17 +490,17 @@ node("g_build", "gstack", "Your agent builds", "manual",
      "The host agent writes the code. /build-check can run along the way.",
      [], note="No file: gstack leaves the building to your agent.")
 node("g_buildcheck", "gstack", "/build-check", "model",
-     "Description: “Use when coding: run the checks and tests /gstack-ship picks until green.”",
+     "Description: “Use when coding: run the checks and tests /gstack-ship picks until green.” Under gstack's default setting you type it; it runs unprompted only with proactive: all or the routing hook.",
      "Runs typecheck, lint, build and the tests the change needs; fixes and reruns until green, or says why it could not verify.",
      [G + "build-check/SKILL.md"])
 node("g_review", "gstack", "/review", "manual",
      "You type it on your diff, branch or PR. Also model-invocable (“review my changes”).",
      "A critical pass, then a Review Army of specialist subagents matched to the diff, an adversarial subagent and an outside voice. Fixes the obvious findings and asks about the rest.",
      [RV, ARMY],
-     hook="Stop hook (on by default): /review declares a contract, so it can't finish until it has dispatched its specialists, the adversarial pass and the outside voice.")
+     hook="Stop hook (on by default): /review declares a contract. If it tries to stop before dispatching its specialists, the adversarial pass and the outside voice, the hook blocks once and names what is missing.")
 node("gs_army", "gstack", "Specialists + adversarial + outside voice", "sub",
      "/review's contract: one Agent dispatch per specialist it names, plus an adversarial pass whose prompt says “Think like an attacker and a chaos engineer”.",
-     "Each returns findings and /review merges them. A red-team specialist joins when the diff is over 200 lines. The outside voice runs on Codex when it is set up.",
+     "Each returns findings and /review merges them. A red-team specialist joins when the diff is over 200 lines or a specialist finds a critical issue. The outside voice runs on Codex when it is set up.",
      [ARMY, RV])
 node("g_qa", "gstack", "/qa", "manual",
      "You type it with a URL (“/qa https://staging.myapp.com”). Also model-invocable (“test the site”).",
@@ -501,7 +508,7 @@ node("g_qa", "gstack", "/qa", "manual",
      [G + "qa/SKILL.md"])
 node("g_ship", "gstack", "/gstack-ship", "manual",
      "You type it. Also model-invocable (“ship it, create a pr”).",
-     "A 22-step pipeline in one skill. The parent owns advancement: each step's gates must clear before the next, and a repair re-runs the steps it affects. Shown here as its main stages.",
+     "A pipeline numbered through Step 22, in one skill. The parent owns advancement: each step's gates must clear before the next, and a repair re-runs the steps it affects. Shown here as its main stages.",
      [SH])
 node("g_s_tests", "gstack", "Merge base · tests · coverage", "chained",
      "Step 3 merges the base branch before tests; Steps 4–7 follow.",
@@ -517,14 +524,14 @@ node("g_s_review", "gstack", "Pre-landing review", "chained",
      [SS + "review-army.md", SS + "adversarial.md"])
 node("g_s_release", "gstack", "Version · CHANGELOG · docs audit", "chained",
      "Steps 12–15: version bump, CHANGELOG, TODOS.md, a documentation audit on every ship, bisectable commits.",
-     "Then a verification gate (Step 16) before anything is pushed.",
+     "Then a verification gate (Step 16) before the final push.",
      [SS + "changelog.md", SS + "documentation.md"])
 node("g_pr", "gstack", "PR opened", "outcome",
      "Steps 17–19: push, then create the PR.",
-     "Opens with up to three plain lines: what changed for a user, why, and what the reader must do. Folded below: What changed, Blast radius, Test coverage, Pre-landing review, QA, Scope drift, Plan completion, Linked spec, Verification results, Documentation. Machine-read lines go in a collapsed Agent notes section.",
+     "Opens with up to three plain lines: what changed for a user, why, and what the reader must do. Folded below, among others: What changed, Blast radius, Test coverage, Pre-landing review, Exploratory QA, Scope drift, Plan completion, Linked spec, Verification results, Documentation. Machine-read lines go in a collapsed Agent notes section.",
      [SS + "pr-body.md"])
 node("g_land", "gstack", "/land-and-deploy", "manual",
-     "You type it. The only core skill with disable-model-invocation: true.",
+     "You type it. The only skill in this flow with disable-model-invocation: true.",
      "Pre-merge checks, merge, wait for CI and the deploy, canary-check production, revert if needed, then a deploy report.",
      [G + "land-and-deploy/SKILL.md"])
 node("g_retro", "gstack", "/retro (weekly)", "manual",
@@ -532,7 +539,7 @@ node("g_retro", "gstack", "/retro (weekly)", "manual",
      "Covers what shipped across the week, streaks and test health, not a single session.",
      [G + "retro/SKILL.md"])
 node("g_learn", "gstack", "/learn", "manual",
-     "You type it (“show learnings”). /qa and /gstack-ship write learnings as they run.",
+     "You type it (“show learnings”). Most skills write learnings as they run, /review, /qa and /gstack-ship among them.",
      "Shows and manages the project's learnings. Each learning names its files, so stale ones can be flagged.",
      [G + "learn/SKILL.md", SS + "adversarial.md"])
 
@@ -575,40 +582,40 @@ RUNS["gstack"] = [
     ("g_planrev", "The pay page gives it UI scope, so it opens the CEO, design and eng review skills as files and brings you the taste calls in one approval."),
     ("g_build", "You approve the plan and say build. Your own agent writes the code."),
     ("g_review", "You type /review on the diff."),
-    ("gs_army", "Specialist subagents, an adversarial pass and an outside voice review it. The Stop hook won't let /review finish without them."),
+    ("gs_army", "Specialist subagents, an adversarial pass and an outside voice review it. If /review tries to stop without them, the Stop hook blocks once."),
     ("g_qa", "You type /qa with the staging URL. It pays a test invoice in a browser, finds a bug, fixes it and adds a test."),
     ("g_ship", "You type /gstack-ship."),
     ("g_s_tests", "It merges the base branch, runs the tests and audits coverage."),
     ("g_s_scope", "It checks the plan's items against the diff for drift."),
     ("g_s_review", "It runs the pre-landing review again and triages review-bot comments."),
     ("g_s_release", "It bumps the version, writes the CHANGELOG and audits the docs."),
-    ("g_pr", "The PR opens: three plain lines on top, the evidence folded below."),
+    ("g_pr", "The PR opens: up to three plain lines on top, the evidence folded below."),
     ("g_land", "When you're ready, you type /land-and-deploy to merge, deploy and check production."),
 ]
 
 # Opt-in hooks in the other systems, shown as a badge on the step they touch.
 NODES["a_meta"]["hook"] = "SessionStart hook (opt-in): hooks/session-start.sh can inject this skill at session start. No plugin manifest registers it, so you wire it up yourself."
-NODES["a_simplify"]["hook"] = "PreToolUse hook (opt-in): hooks/simplify-ignore.sh hides code you mark with simplify-ignore from /code-simplify."
+NODES["a_simplify"]["hook"] = "Opt-in hooks (PreToolUse on Read, PostToolUse on Edit and Write, Stop): hooks/simplify-ignore.sh swaps blocks you mark with simplify-ignore-start and simplify-ignore-end for placeholders, so the model never sees them."
 NODES["a_simplify"]["files"].append(A + "hooks/SIMPLIFY-IGNORE.md")
 
 # What makes each system distinct. Each point cites a quote that build.py checks.
 SMYW = P + "skills/show-me-your-work/SKILL.md"
 UNIQUE = {
     "pstack": [
-        ("One command, then the chain runs itself", "You type /poteto-mode once. It picks a playbook and copies its steps into the todo list; each step names the next skill, through to an open PR.",
+        ("One command, then the chain runs itself", "You type /poteto-mode once. It picks a playbook and copies its steps into the todo list; the steps and poteto-mode's standing triggers name the skills to read, through to an open PR.",
          (PM, "Copy its steps into the todolist tool first.")),
         ("Skills are read as files", "Almost every skill sets disable-model-invocation: true, so the agent never invokes them on its own. It opens them as files when a playbook or poteto-mode names them.",
          (PM, "Bundled skills live at `../<name>/SKILL.md` from this file")),
-        ("Delegation is mandatory", "The parent designs and reviews; a subagent writes the code, or several compete in an arena. The split is about review separation, not saving effort.",
+        ("Delegation is mandatory", "In the Feature playbook the parent designs and reviews; a subagent writes the code, or several compete in an arena. The gain is review separation, not lines saved.",
          (FEAT, "Mandatory: no skip-with-reason escape")),
         ("Only an outsider's verdict counts", "Before landing, one verifier per PR runs the change as a user would. The author's own check doesn't count.",
          (P + "skills/poteto-mode/playbooks/shipping.md", "Only a verdict from an agent that did not write the code counts")),
-        ("A decision log audited by another vendor", "show-me-your-work keeps a TSV of decisions, and a model from a different vendor audits it before handoff.",
+        ("A decision log reviewed by another vendor", "show-me-your-work keeps a TSV of decisions. Before handoff the agent audits it against the transcript, then a model from a different vendor reviews the trail.",
          (SMYW, "spawn a subagent on another vendor's model than the one that did the work")),
     ],
     "pocock": [
-        ("One command per phase, handoffs through artifacts", "Each command writes something the next one reads: glossary and ADRs, a spec on the tracker, tickets with blocking edges, commits.",
-         (M + "skills/engineering/to-tickets/SKILL.md", "each declaring the tickets that **block** it")),
+        ("Tickets carry their own dependency graph", "Each ticket declares the tickets that block it, so the tickets form a graph, not a list. /implement-spec works whatever is unblocked in parallel and starts more implementers as tickets finish.",
+         (MIS, "They are a **task graph** with blocking relationships between them.")),
         ("Composition by explicit Skill-tool calls", "Inside a phase, skills call each other by name. /grill-with-docs is a single line that calls two skills.",
          (GWD, 'Call the Skill tool twice, for "grilling" and "domain-modeling".')),
         ("Commit first, then review", "/implement commits before code-review runs; review fixes are committed on top.",
@@ -617,33 +624,33 @@ UNIQUE = {
          (M + "skills/engineering/domain-modeling/SKILL.md", "Only offer to create an ADR when all three are true")),
         ("PRs rated as one-way or two-way doors", "The pr skill asks whether a change can be walked back, to set how carefully it should be reviewed.",
          (M + "skills/engineering/pr/SKILL.md", "Describe whether it's a one-way or two-way door.")),
-        ("Retros fix the environment, not the prompt", "/retro prefers a lint, hook or CI check over a new written rule.",
+        ("Retros fix the environment, not the code", "/retro suggests changes to the agent's environment. For a mechanical mistake it prefers a lint rule, hook or CI check over a written rule; judgement calls go to CODING_STANDARDS.md.",
          (M + "skills/engineering/retro/SKILL.md", "Default to building the check over writing the rule.")),
     ],
     "osmani": [
-        ("Thin commands, thick skills", "Each slash command is a few lines that say which skill to invoke; the method lives in the skills.",
+        ("Thin commands, thick skills", "Most slash commands name the skill to invoke and add a short checklist; the method lives in the skills. /ship and /build auto are the exceptions and carry their own orchestration.",
          (A + ".claude/commands/spec.md", "Invoke the agent-skills:spec-driven-development skill.")),
         ("Stops before anything it can't undo", "/build auto pauses for sign-off on auth, data migrations, payments, deletions, deploys, secrets, or anything git revert can't undo.",
          (A + ".claude/commands/build.md", "anything you can't undo with `git revert`")),
-        ("A launch decision, not just a PR", "/ship fans out to three persona subagents in one turn and ends with GO or NO-GO. A rollback plan is required before GO.",
+        ("A launch decision, not a PR", "/ship fans out to three persona subagents in one turn and ends with GO or NO-GO in the conversation. A rollback plan is required before GO. No command opens a PR, merges or deploys.",
          (SHIP, "The rollback plan is mandatory before any GO decision.")),
         ("Critical means NO-GO by default", "Any Critical finding from a persona blocks the launch unless you accept the risk.",
          (SHIP, "If any persona returns a Critical finding, the default verdict is NO-GO")),
-        ("Built for many agents", "The skills install into Claude Code, Cursor, Codex, Copilot and others; helper skills load from their descriptions.",
+        ("Built for many agents", "The skills install into Claude Code, Cursor, Codex, Copilot and others, and load from their descriptions. The slash commands and persona subagents are Claude Code's.",
          (A + "README.md", "installs into 70+ agents")),
     ],
     "gstack": [
-        ("Hooks enforce the process", "A Stop hook keeps a skill from finishing until its declared outputs exist; a PreToolUse hook catches destructive commands. Both are on by default after setup.",
+        ("Hooks enforce the process", "A Stop hook blocks a skill once if it tries to finish without its declared outputs; a PreToolUse hook asks before destructive commands. Both are on by default after setup.",
          (ROUTE, "When the model tries to stop without them, the hook blocks once and names what is missing.")),
-        ("Measured, and it deletes what loses", "Skills are tested against the same model without gstack. Skills that show no gain are removed, and the README publishes the numbers.",
+        ("Measured, and it deletes what loses", "gstack tests itself against the same model running without it and has removed two skills that lost. The README publishes numbers for /review and the guard, and says the plan reviews have not shown a measured gain yet.",
          (GREADME, "We delete what loses.")),
-        ("A release pipeline in one skill", "/gstack-ship runs 22 steps: merge base, tests, coverage, plan completion and scope drift, review, bot comments, version, CHANGELOG, docs audit, verification gate, PR.",
+        ("A release pipeline in one skill", "/gstack-ship runs steps numbered through 22: merge base, tests, coverage, plan completion and scope drift, review, bot comments, version, CHANGELOG, docs audit, verification gate, PR.",
          (SH, "Advance only after the current item's gates clear.")),
-        ("PR body for people first, machines last", "Three plain lines on top; evidence folded below; machine-read lines collapsed at the end. An issue is closed only if every spec criterion was verified.",
+        ("PR body for people first, machines last", "Up to three plain lines on top; evidence folded below; machine-read lines collapsed at the end. The linked spec issue gets “Closes #N” only if every spec criterion was verified.",
          (SS + "pr-body.md", "the end is for machines")),
-        ("A second model reviews the diff", "/review and /autoplan add an outside voice on another model (Codex) next to Claude's own subagents.",
-         (GREADME, "`/review` flags a payout race with a second model")),
-        ("Decisions stay outside the PR", "The design doc records approaches considered and the one chosen, but it lives in ~/.gstack, and the PR body has no decisions section.",
+        ("No code until the premise is challenged", "/office-hours runs under a hard gate: it may not write code or invoke an implementation skill. It questions the problem first, and its only output is a design doc or a one-page decision memo.",
+         (OH, "Do NOT invoke any implementation skill, write any code, scaffold any project, or take any implementation action.")),
+        ("Decisions stay outside the PR", "The design doc records approaches considered and the one chosen. It lives in ~/.gstack, with an uncommitted copy in docs/designs/, and the PR body has no decisions section.",
          (DH, "## Approaches Considered")),
     ],
 }
@@ -655,12 +662,11 @@ UNIQUE = {
 SOURCES = {
     "tan_aie": dict(sys="pstack", title="All Code Is Slop (Except Mine)", where="AI Engineer", date="2026-11", kind="talk", yt="O_zcc6Xl12g", file="tan/aie_tr.txt"),
     "tan_pocock": dict(sys="pstack", title="Poteto on shipping 1,000s of PRs a month", where="Matt Pocock live", date="2026-10", kind="interview", yt="MN9dGgmLyso", file="tan/MN9dGgmLyso.txt"),
-    "tan_cursor": dict(sys="pstack", title="Cursor lightning lesson with Colin Matthews (re-upload)", where="Cursor / Maven", date="2026-08", kind="talk", yt="Cmoh-yR-usA", file="osmani-and-garrytan/Cmoh-yR-usA.en.vtt"),
     "mp_keynote": dict(sys="pocock", title="Software Fundamentals Matter More Than Ever", where="AI Engineer Europe", date="2026-04", kind="talk", yt="v4F1gFy-hqg", file="pocock/v4F1gFy-hqg.txt"),
     "mp_workshop": dict(sys="pocock", title="Full Walkthrough: Workflow for AI Coding", where="AI Engineer Europe workshop", date="2026-04", kind="talk", yt="-QFHIoCo-Ko", file="pocock/-QFHIoCo-Ko.txt"),
     "mp_v13": dict(sys="pocock", title="New Skills! v1.3: /pr, /implement-spec, /retro", where="YouTube", date="2026-10", kind="video", yt="BsJGo1wFTvQ", file="pocock/BsJGo1wFTvQ.txt"),
     "mp_ready": dict(sys="pocock", title="Your codebase is NOT ready for AI", where="YouTube", date="2026-02", kind="video", yt="uC44zFz7JSM", file="pocock/uC44zFz7JSM.txt"),
-    "ao_aie": dict(sys="osmani", title="The engineer of the future is the person who is able to choose what is worth doing", where="AI Engineer World's Fair", date="2026", kind="talk", yt="n97BCfyFIvw", file="osmani-and-garrytan/aie_tr.txt"),
+    "ao_aie": dict(sys="osmani", title="The engineer of the future is the person who chooses what is worth doing.", where="AI Engineer World's Fair", date="2026", kind="talk", yt="n97BCfyFIvw", file="osmani-and-garrytan/aie_tr.txt"),
     "ao_skills": dict(sys="osmani", title="Agent Skills", where="addyosmani.com", date="2026-05", kind="written", url="https://addyosmani.com/blog/agent-skills/", file="osmani-and-garrytan/skills.txt"),
     "ao_review": dict(sys="osmani", title="Agentic Code Review", where="addyosmani.com", date="2026-06", kind="written", url="https://addyosmani.com/blog/agentic-code-review/", file="osmani-and-garrytan/review.txt"),
     "ao_intent": dict(sys="osmani", title="The Intent Debt", where="addyosmani.com", date="2026-06", kind="written", url="https://addyosmani.com/blog/intent-debt/", file="osmani-and-garrytan/p_intent-debt.txt"),
@@ -674,7 +680,7 @@ SOURCES = {
 QUOTES = {  # id: (source, verbatim text as captioned, fallback start second)
     "tan_trust": ("tan_aie", "I think of it as all about trust. not blind trust, but investing in your agents environment so you can trust that your agents are going to do the right thing.", 60),
     "tan_tools": ("tan_pocock", "trust to me is really about trust in your own tools.", 3690),
-    "tan_verify": ("tan_cursor", "by verification I mean the ability for an agent to actually run the code uh or take CPU traces or heap snapshots", 475),
+    "tan_verify": ("tan_aie", "runtime verification. Uh, which is just a fancy way of saying giving your agent a way to run the code for itself and use debugging tools that you know, human developers use as well", 600),
     "tan_check": ("tan_aie", "whenever you're correcting your agent, think about how you can make that a deterministic check instead of adding another line to your rules", 180),
     "tan_reproducible": ("tan_aie", "it's far more reproducible when it's in code and it lets you trust it more.", 180),
     "tan_artifacts": ("tan_aie", "our code review process has now really shrunk into looking at verification artifacts instead. So things like videos, screenshots, diagrams, formal verification.", 570),
@@ -682,7 +688,7 @@ QUOTES = {  # id: (source, verbatim text as captioned, fallback start second)
     "tan_comments": ("tan_aie", "So what seems well-intentioned, you know, like I'm going to tell the the next agent not to do something, never ends up actually being anything that you can trust.", 510),
     "tan_slop": ("tan_aie", "if your inner coding loop uh produces slop, then automating that loop just produces more slop", 930),
     "tan_owner": ("tan_pocock", "you are not writing the code yourself anymore. You have agents, right? But you as the human are still responsible for the final outcome", 870),
-    "tan_rule": ("tan_cursor", "instead of me commenting on the PR, how do I turn this into a hard rule?", 3011),
+    "tan_rule": ("tan_aie", "if you do this enough times, you'll find that you have just less things to look out for in code review.", 540),
     "mp_cheap": ("mp_keynote", "I think code is not cheap. In fact, bad code is the most expensive it's ever been.", 237),
     "mp_align": ("mp_workshop", "But planning, this alignment phase, has to be human in the loop. Has to be.", 1621),
     "mp_destination": ("mp_workshop", "We need something to document the destination. And we need something to document the journey.", 1775),
@@ -778,7 +784,7 @@ artifact("pa_todo", "pstack", "Todo list", "plan", "session", ["p_mode", "p_chec
          "The playbook's steps, copied into the agent's todo list. The throughput checkpoint adds four items.",
          [(PM, "Copy its steps into the todolist tool first."), (FEAT, "3. Write the throughput checkpoint as four todo items.")])
 artifact("pa_decisions", "pstack", "decisions.tsv", "decisions", "outside", ["p_smyw"], [],
-         "One row per decision: ts, phase, decision, why, evidence, result. A model from another vendor audits it before handoff. Left out of git unless a reviewer needs it.",
+         "One row per decision: ts, phase, decision, why, evidence, result. The agent audits it and a model from another vendor reviews it before handoff. Left out of git unless a reviewer needs it.",
          [(SMYW, "By default the log is a working artifact, not committed. Keep it at `decisions.tsv` in the work dir")])
 artifact("pa_commits", "pstack", "Small ordered commits", "other", "repo", ["p_verify"], ["p_openpr"],
          "Each unit is built, verified and committed before the next; Opening a PR rebases them into landable commits.",
@@ -791,7 +797,7 @@ artifact("pa_verdict", "pstack", "Verifier verdict", "review", "pr", ["ps_verifi
          [(P + "skills/poteto-mode/playbooks/shipping.md", "posts `PASS`, `PASS+NOTES`, or `FAIL` on that PR"),
           (P + "skills/poteto-mode/playbooks/shipping.md", "Land only the contiguous verified run rooted at the bottom.")])
 artifact("pa_skilledits", "pstack", "Edits to skills", "lessons", "repo", ["p_reflect"], [],
-         "Each durable lesson becomes an edit to an existing skill, in a project or user skill folder, after you approve.",
+         "Each durable lesson becomes an edit to a copy of an existing skill, in the project or user skill folder, after you approve. reflect never pushes or opens a PR.",
          [(REFL, "route each to a concrete edit on an existing skill"), (REFL, "show its destination")])
 
 # ---- artifacts: Pocock ----
@@ -805,11 +811,11 @@ artifact("ma_adr", "pocock", "docs/adr/", "decisions", "repo", ["m_domain"], ["m
          [(DM, "If no `docs/adr/` exists, create it when the first ADR is needed."), (DM, "Only offer to create an ADR when all three are true"),
           (TDD, "respect ADRs in the area you're touching")])
 artifact("ma_spec", "pocock", "Spec (issue)", "intent", "tracker", ["m_spec"], ["m_tickets", "ms_spec"],
-         "The destination: the conversation synthesized into a spec on the issue tracker. The Spec reviewer checks the code against it.",
+         "The destination: the conversation synthesized into a spec on the configured tracker (issues, or local files under .scratch/). The Spec reviewer checks the code against it.",
          [(M + "skills/engineering/to-spec/SKILL.md", "publish it to the project issue tracker"),
           (M + "skills/engineering/code-review/SKILL.md", "does the code match what the originating issue/spec asked for?")])
 artifact("ma_tickets", "pocock", "Tickets", "plan", "tracker", ["m_tickets"], ["m_impl", "m_implspec"],
-         "The journey: tracer-bullet tickets, each naming the tickets that block it.",
+         "The journey: tracer-bullet tickets, each naming the tickets that block it. On a local tracker they are files under .scratch/.",
          [(M + "skills/engineering/to-tickets/SKILL.md", "published to the configured tracker"), (MI, "fetch it from the issue tracker")])
 artifact("ma_commits", "pocock", "Commits", "other", "repo", ["m_commit"], ["m_review"],
          "Committed before review; code-review reads the changes since a fixed point, and fixes are committed on top.",
@@ -826,10 +832,10 @@ artifact("ma_retro", "pocock", "Retro suggestions", "lessons", "session", ["m_re
 
 # ---- artifacts: Osmani ----
 artifact("oa_spec", "osmani", "SPEC.md", "intent", "repo", ["a_spec"], ["a_plan", "a_build"],
-         "The spec in the project root; a change gets a delta spec instead of an overwrite. /build refuses to start without one.",
+         "The spec in the project root; a change gets a delta spec instead of an overwrite. /build auto refuses to start without one.",
          [(A + ".claude/commands/spec.md", "Save the spec as SPEC.md in the project root"), (A + ".claude/commands/build.md", "Require a spec.")])
 artifact("oa_plan", "osmani", "tasks/plan.md + todo.md", "plan", "repo", ["a_plan"], ["a_build"],
-         "Vertical slices with acceptance criteria. /build reuses the plan only if its Source spec line matches.",
+         "Vertical slices with acceptance criteria; the task list becomes tracker items if the project designates a tracker. /build auto reuses an existing plan only if its Source spec line matches.",
          [(A + ".claude/commands/plan.md", "Save the plan to tasks/plan.md and the task list to tasks/todo.md."),
           (A + ".claude/commands/build.md", "If there is no `tasks/plan.md`")])
 artifact("oa_commits", "osmani", "Commits", "other", "repo", ["a_build", "a_git"], ["a_review"],
@@ -838,7 +844,7 @@ artifact("oa_commits", "osmani", "Commits", "other", "repo", ["a_build", "a_git"
 artifact("oa_review", "osmani", "Review findings", "review", "session", ["a_review"], [],
          "Five axes, each finding labelled with its severity and file:line.",
          [(A + ".claude/commands/review.md", "Categorize findings as Critical, Required, Optional, or Nit.")])
-artifact("oa_adr", "osmani", "docs/decisions/", "decisions", "repo", ["a_adr"], ["as_cr"],
+artifact("oa_adr", "osmani", "docs/decisions/", "decisions", "repo", ["a_adr"], ["a_ship"],
          "ADRs with Context, Decision, Alternatives Considered, Consequences, in the project's existing ADR location or docs/decisions/.",
          [(A + "skills/documentation-and-adrs/SKILL.md", "Store ADRs in `docs/decisions/` with sequential numbering"),
           (SHIP, "README, ADRs, changelog. Verify directly.")])
@@ -848,20 +854,20 @@ artifact("oa_decision", "osmani", "Ship decision", "review", "session", ["a_deci
 
 # ---- artifacts: gstack ----
 artifact("ga_design", "gstack", "Design doc", "intent", "outside", ["g_office"], ["g_autoplan"],
-         "Premises, approaches considered and the recommended one, saved under ~/.gstack/projects/<slug>/. A copy can also go to docs/designs/ in the repo.",
+         "Premises, approaches considered and the recommended one, saved under ~/.gstack/projects/<slug>/. Inside a git repository a copy is also written to docs/designs/, uncommitted.",
          [(DH, 'mkdir -p "$GSTACK_STATE_ROOT/projects/$SLUG"'), (AP, "If a design doc exists, read it")])
 artifact("ga_reviewlog", "gstack", "Review log", "review", "outside", ["g_review", "g_planrev"], ["g_ship"],
-         "Every review writes a record per branch; /gstack-ship shows the last 7 days as a readiness dashboard.",
+         "Every review writes a record per branch; /gstack-ship shows the latest record of each kind as a readiness dashboard, and a plan review older than 7 days cannot clear a row.",
          [(G + "bin/gstack-review-log", 'export GSTACK_REVIEW_LOG="$GSTACK_REVIEW_DIR/$BRANCH-reviews.jsonl"'),
           (SH, "In pre-flight, read the review log and config to show readiness")])
 artifact("ga_learnings", "gstack", "learnings.jsonl", "lessons", "outside", ["g_qa", "g_s_review"], ["g_learn"],
          "Patterns, pitfalls and preferences logged as skills run, per project under ~/.gstack.",
          [(G + "docs/skills.md", "they accumulate in `~/.gstack/projects/$SLUG/learnings.jsonl`"), (G + "learn/SKILL.md", "Manage project learnings.")])
 artifact("ga_release", "gstack", "VERSION + CHANGELOG", "other", "repo", ["g_s_release"], [],
-         "A version bump and a CHANGELOG entry on every ship.",
+         "A version bump and a CHANGELOG entry on each ship, skipped when the repo has no version file.",
          [(SH, "bump VERSION and CHANGELOG")])
 artifact("ga_prbody", "gstack", "PR body", "pr", "pr", ["g_pr"], ["g_land"],
-         "Three plain lines for people on top; evidence folded below; machine-read lines in a collapsed Agent notes section.",
+         "Up to three plain lines for people on top; evidence folded below; machine-read lines in a collapsed Agent notes section.",
          [(SS + "pr-body.md", "the end is for machines")])
 loop("pocock", ["ms_impl"], "× per ticket", (MIS, "Use a fresh **implementer subagent** for each ticket"))
 
@@ -869,9 +875,9 @@ loop("pocock", ["ms_impl"], "× per ticket", (MIS, "Use a fresh **implementer su
 
 # ---------------- Spec Kit ----------------
 SK = "github_spec-kit/"
-REPOS["speckit"] = {"name": "GitHub-SpecKit", "author": "GitHub", "repo": "github/spec-kit", "prefix": SK,
+REPOS["speckit"] = {"name": "Spec Kit", "author": "GitHub", "repo": "github/spec-kit", "prefix": SK,
                     "model": "One command per phase, handoffs through spec files",
-                    "summary": "A CLI (specify init) installs one /speckit-<cmd> skill per phase. You type each in turn; each reads the files the last one wrote (constitution, spec, plan, tasks) and stops. Implement and converge repeat until converge reports Converged; opening the PR is left to you.",
+                    "summary": "Conceived by Den Delimarsky and John Lam at GitHub; Manfred Riem is the lead maintainer. A CLI (specify init) installs one /speckit-<cmd> skill per phase. You type each in turn; each reads the files the last one wrote (constitution, spec, plan, tasks) and stops. Implement and converge repeat until converge reports Converged; opening the PR is left to you.",
                     "default_on": False}
 
 CMD = SK + "templates/commands/"
@@ -883,7 +889,7 @@ SK_COMMIT_HOOK = "Git extension (opt-in): optional speckit.git.commit before and
 
 node("s_init", "speckit", "specify init", "manual",
      "You run it in a terminal after `uv tool install specify-cli`: `specify init <project> --integration claude`.",
-     "Writes .specify/ (templates, scripts, memory) and renders each command template into .claude/skills/speckit-<cmd>/SKILL.md. The skills stay model-invocable unless you pass --no-model-invocation. The handoffs: block in the templates is dropped from the skill frontmatter, so no skill names the next one. The git extension isn't installed.",
+     "Writes .specify/ (templates, scripts, memory) and renders each command template into .claude/skills/speckit-<cmd>/SKILL.md. The skills stay model-invocable unless you pass --integration-options=\"--no-model-invocation\". The handoffs: block in the templates is dropped from the skill frontmatter, so no skill invokes the next one; several only recommend it in their closing report. The git extension isn't installed.",
      [SK_README, SK_CLAUDE, SK_AGENTS])
 node("s_git", "speckit", "Git extension (specify extension add git)", "hook",
      "Opt-in since v0.10.0: `specify extension add git` registers before_/after_ hooks in .specify/extensions.yml. Each /speckit-* skill reads that file and runs the mandatory hooks itself; optional ones are printed for you to run. These are Spec Kit hooks run by the agent, not Claude Code harness hooks.",
@@ -900,19 +906,19 @@ node("s_specify", "speckit", "/speckit-specify", "manual",
      [CMD + "specify.md", SK + "templates/spec-template.md"],
      hook="Git extension (opt-in): before_specify runs speckit.git.feature (mandatory), which creates and switches to the feature branch; after_specify can auto-commit (optional).")
 node("s_clarify", "speckit", "/speckit-clarify", "manual",
-     "You type it after /speckit-specify. Expected before /speckit-plan; skipping it means a warning about rework risk.",
+     "You type it after /speckit-specify. An optional quality gate, recommended before /speckit-plan; nothing warns you if you go straight to plan.",
      "Scans the spec against a fixed taxonomy and asks up to 5 questions, one at a time. Each answer goes into a ## Clarifications section (“Q: … → A: …”) and into the section it changes, saved after every answer. Re-checks checklists/requirements.md.",
      [CMD + "clarify.md"], hook=SK_COMMIT_HOOK)
 node("s_checklist", "speckit", "/speckit-checklist (optional)", "manual",
      "You type it with a domain (ux, api, security…), whenever the spec or plan is worth checking.",
-     "Writes checklists/<domain>.md: “unit tests for English” that check the requirements are complete, clear and consistent, not that the code works. The reviewer ticks them; the command never does.",
+     "Writes checklists/<domain>.md: “Unit Tests for English” that check the requirements are complete, clear and consistent, not that the code works. The reviewer ticks them; the command never does.",
      [CMD + "checklist.md", SK + "templates/checklist-template.md"], hook=SK_COMMIT_HOOK)
 node("s_plan", "speckit", "/speckit-plan", "manual",
      "You type it with your stack and constraints (README: “Use Vite with vanilla JavaScript…”).",
      "Fills plan.md (technical context, constitution check, structure), then Phase 0 research.md (decision, rationale, alternatives) and Phase 1 data-model.md, contracts/ and quickstart.md. Errors on an unjustified constitution violation.",
      [CMD + "plan.md", SK + "templates/plan-template.md"], hook=SK_COMMIT_HOOK)
 node("s_research", "speckit", "Research agents", "sub",
-     "Phase 0 of /speckit-plan: “Generate and dispatch research agents”, one task per unknown or technology choice.",
+     "Phase 0 of /speckit-plan: “Generate and dispatch research agents”, one task per unknown or technology choice. The template names no subagent mechanism, so the agent may do the research inline.",
      "Findings are consolidated into research.md as Decision / Rationale / Alternatives considered.",
      [CMD + "plan.md"])
 node("s_tasks", "speckit", "/speckit-tasks", "manual",
@@ -925,7 +931,7 @@ node("s_analyze", "speckit", "/speckit-analyze", "manual",
      [CMD + "analyze.md"], hook=SK_COMMIT_HOOK)
 node("s_implement", "speckit", "/speckit-implement", "manual",
      "You type it once tasks.md exists, and again after each converge that appends tasks.",
-     "Gates on checklists (asks before going on if any item is unchecked), then runs tasks.md phase by phase, tests before code, and marks each task [X]. Ends with a status summary.",
+     "Gates on checklists (asks before going on if any item is unchecked), then runs tasks.md phase by phase, test tasks first where the spec asked for tests, and marks each task [X]. Ends with a status summary.",
      [CMD + "implement.md"], hook=SK_COMMIT_HOOK)
 node("s_converge", "speckit", "/speckit-converge", "manual",
      "You type it after /speckit-implement.",
@@ -935,7 +941,7 @@ node("s_nopr", "speckit", "PR not in core", "outcome",
      "On Converged, converge recommends “proceeding to review / opening a PR”. No core command does either.",
      "You review, open the PR and merge yourself.",
      [CMD + "converge.md"],
-     note="Spec Kit ends at code that matches the spec. No core command reviews, pushes, opens a PR or merges, and the git extension stops at branches and local commits.")
+     note="Spec Kit ends at code that matches the spec. No core command reviews, pushes, opens a PR or merges, and the git extension stops at branches and local commits. The one GitHub-facing piece is the opt-in github extension, which turns tasks.md into issues.")
 
 KIND.update({k: "command" for k in ("s_init", "s_constitution", "s_specify", "s_clarify", "s_checklist",
                                     "s_plan", "s_tasks", "s_analyze", "s_implement", "s_converge")})
@@ -1013,8 +1019,8 @@ artifact("s_a_feature", "speckit", ".specify/feature.json", "other", "outside",
             (SK_IGNORE, "Rewritten every time you")])
 artifact("s_a_branch", "speckit", "Feature branch (NNN-short-name)", "other", "repo",
          writers=["s_git"],
-         readers=["s_plan"],
-         what="Created by the git extension's before_specify hook. Independent of the spec directory name; plan reports it.",
+         readers=[],
+         what="Created by the git extension's before_specify hook. Its name is independent of the spec directory name, and no core command reads it: the branch /speckit-plan reports is the feature identifier, which falls back to the spec directory name.",
          q=[(GITF, "Create and switch to a new git feature branch for the given specification."),
             (CMD + "specify.md", "The spec directory name and the git branch name are independent")])
 
@@ -1037,25 +1043,25 @@ RUNS["speckit"] = [
 UNIQUE["speckit"] = [
     ("The constitution outranks the spec", "Principles live in one versioned file every command reads. Analyze and converge treat a conflict with a MUST principle as CRITICAL; the fix goes in the spec, plan or tasks, not the principle.",
      (CMD + "analyze.md", "Constitution conflicts are automatically CRITICAL")),
-    ("Checklists test the requirements, not the code", "/speckit-checklist writes “unit tests for English”: is each requirement complete, clear, consistent? A reviewer ticks them, and implement waits until they're ticked or you say go.",
+    ("Checklists test the requirements, not the code", "/speckit-checklist writes “Unit Tests for English”: is each requirement complete, clear, consistent? A reviewer ticks them, and implement waits until they're ticked or you say go.",
      (CMD + "checklist.md", "If your spec is code written in English, the checklist is its unit test suite.")),
     ("Converge: checked boxes aren't evidence", "After implement, converge re-reads spec, plan and tasks against the code and appends what is still missing as new tasks. You loop until it reports Converged.",
      (CMD + "converge.md", "completion claims are not evidence")),
-    ("Questions are capped", "Specify leaves at most 3 open questions and guesses the rest as written assumptions; clarify asks at most 5.",
+    ("Questions are capped", "Specify leaves at most 3 open questions and guesses the rest as written assumptions; clarify asks at most 5 per run.",
      (CMD + "specify.md", "Maximum 3 [NEEDS CLARIFICATION] markers total")),
     ("The feature is a folder, not a branch", "Commands find the feature through .specify/feature.json. Branches come only from the opt-in git extension, and their names needn't match.",
      (CMD + "specify.md", "The spec directory name and the git branch name are independent")),
-    ("Stops before the PR", "Nothing in core reviews, pushes, opens a PR or merges. Converge ends by recommending you do.",
-     (CMD + "converge.md", "recommend proceeding to review / opening a PR")),
+    ("Installed by a CLI, rendered per agent", "specify init writes each command template out in the form your coding agent uses, and specify integration switch moves a project to another agent. The process stays the same; only how you invoke a step changes: /speckit-specify in Claude Code or Copilot, $speckit-specify in Codex.",
+     (SK + "docs/integrations/cli.md", "The steps are the same across integrations, but their spelling depends on the agent and its installed mode:")),
 ]
 
 # ================= BMAD Method =================
 
 # ---------------- BMAD Method ----------------
 BM = "bmad_BMAD-METHOD/"
-REPOS["bmad"] = {"name": "BMAD Method", "author": "BMad Code", "repo": "bmad-code-org/BMAD-METHOD", "prefix": BM,
-                 "model": "Personas and tickets, a fresh chat per handoff",
-                 "summary": "You talk to personas, each a skill with a menu, and each one ends by telling you which persona to open next in a fresh chat. Mary, John, Sally and Winston write their documents through one shared engine; Sofia turns them into epic and story tickets; bmad-build takes one story from plan to a local commit, with subagents implementing and reviewing. A single bounded story can skip straight to bmad-build.",
+REPOS["bmad"] = {"name": "BMad Method", "author": "BMad Code", "repo": "bmad-code-org/BMAD-METHOD", "prefix": BM,
+                 "model": "Personas and tickets, a fresh chat between handoffs",
+                 "summary": "Read at v7.1.0, a ground-up rebuild of the v6 method. You talk to personas, each a skill with a menu, and each one ends by recommending which to open next, in a fresh chat. Mary, John, Sally and Winston write their documents through one shared engine; Sofia turns them into epic and story tickets; bmad-build, owned by the developer persona Amelia, takes one story from plan to a local commit, with subagents implementing and reviewing. A single bounded story can skip straight to bmad-build.",
                  "default_on": False}
 
 _SK = BM + "skills/"
@@ -1073,7 +1079,7 @@ node("b_router", "bmad", "bmad (the BMad Agent)", "manual",
      [BROUTER, BHELP, BROUTE])
 node("b_mary", "bmad", "Mary · analyst", "manual",
      "You open a fresh chat and ask for Mary (bmad-agent-analyst). Optional: the routing names her only as an alternative for initiative- and program-sized work.",
-     "A persona hub, not a workflow: a menu (brainstorm, research, project context) plus the documents she owns. A brief, business case or research doc is written through the shared bmad-facilitate engine.",
+     "A persona hub, not a workflow: a menu (brainstorm, research, project context) plus the documents she owns. A brief or business case is written through the shared bmad-facilitate engine; research runs in bmad-deep-recon.",
      [_MT + "bmad-agent-analyst/SKILL.md", _MT + "bmad-agent-analyst/customize.toml"])
 node("b_john", "bmad", "John · PM (PRD)", "manual",
      "You ask for John (bmad-agent-pm) in a fresh chat. The routing recommends him for an epic (prd-epic) or an initiative (prd).",
@@ -1100,7 +1106,7 @@ node("b_tickets", "bmad", "Sofia · TICKETS (stories)", "manual",
      "SPEC offers to slice once the container is ready, or you come back to Sofia after Sally or Winston. TICKETS is her slicing menu item.",
      "Drafts tickets.toml in build order (typically 1–3 chunky journey stories, never layers), then writes a Refined Story per entry: Given/When/Then criteria and references to the UX and architecture files. You approve each story; she commits locally and invites a fresh chat for bmad-build.",
      [BPO + "SKILL.md", BPO + "references/slice.md", BPO + "references/ticket.md"])
-node("b_build", "bmad", "bmad-build", "manual",
+node("b_build", "bmad", "bmad-build (Amelia)", "manual",
      "You type /bmad-build with a story ref (“build story 1.2”) in a fresh chat, or with no argument to take the next ready story. The router can start it too, and its description lets the agent pick it up.",
      "A rendered workflow: SKILL.md runs render_skill.py, which prints workflow.md with your customize.toml applied, then the step files one at a time. Shown here as its stages.",
      [BB + "SKILL.md", BB + "workflow.md", BB + "customize.toml"])
@@ -1110,19 +1116,23 @@ node("b_s_clarify", "bmad", "Clarify and route", "chained",
      [BB + "step-01-clarify-and-route.md"])
 node("b_s_plan", "bmad", "Plan + oneshot/full gate", "chained",
      "Step 2.",
-     "Subagents investigate the code; the plan gets a Code Map, tasks, Given/When/Then criteria and a risk score. Then the gate: an estimate of 100 lines or fewer is oneshot (built inline, no checkpoint); more is full. Open questions HALT for your answers.",
+     "Subagents investigate the code; the plan gets a Code Map, tasks, Given/When/Then criteria and a risk score. The gate comes after investigation and scoring, before the full plan is written: an estimate of 100 lines or fewer is oneshot (a minimal plan, built inline, no checkpoint); more is full. Open questions HALT for your answers.",
      [BB + "step-02-plan.md", BB + "plan-template.md"])
 node("b_s_approve", "bmad", "You approve the plan", "manual",
      "Checkpoint 1, full route only: approve and continue, approve and stop (a fresh session resumes at implementation), or review the plan first.",
      "On approval the plan goes to ready-for-dev and its <frozen-after-approval> block (intent, boundaries, I/O matrix) is locked. Only you can change it.",
      [BB + "step-02-plan.md"])
+node("b_s_oneshot", "bmad", "Oneshot: implement, review, present", "chained",
+     "Step 2's gate, when the estimate is 100 lines or fewer. A separate step file; steps 3–5 are full-route only.",
+     "The main session builds the change from the plan itself, with no approval checkpoint and no implementer subagent, and runs the plan's Verification commands. It still launches the review lenses (quick by default) and triages each finding as patch, HALT or defer; there is no intent_gap or bad_plan loopback. Then it sets the plan to built, commits locally and offers a PR in one line.",
+     [BB + "step-oneshot.md"])
 node("b_s_impl", "bmad", "Implement (subagent)", "sub",
      "Step 3 launches a subagent with no prior conversation context. The plan is its sole source of truth.",
-     "The parent records the baseline commit first. The subagent implements, runs the plan's Verification commands and reports. The parent writes the diff to a file, reads it, and checks that every I/O matrix row has a test that ran. No push.",
+     "The parent records the baseline commit first. The subagent implements and reports how it verified the change. The parent writes the diff to a file, reads it, runs the plan's Verification commands and checks that every I/O matrix row has a test that ran. No push.",
      [BB + "step-03-implement.md", BB + "customize.toml"])
 node("b_s_review", "bmad", "Review lenses (subagents)", "sub",
      "Step 4 launches every lens at once, each a context-free subagent reading the diff file. Default review is quick (one lens); thorough runs Blind Hunter, Edge Case Hunter, Verification Gap and Intent Alignment.",
-     "The parent ignores reviewer severities, verifies each finding and logs a verdict for every one in the Review Triage Log. It groups by root cause and routes: intent_gap → you and the plan, bad_plan → amend the plan and re-implement, patch → the same implementer fixes it, defer → deferred-work.md. More than 5 loopbacks HALTs.",
+     "The parent ignores reviewer severities, verifies each finding (verification-gap findings arrive pre-verified) and logs a verdict for every one in the Review Triage Log. It groups by root cause and routes: intent_gap → you and the plan, bad_plan → amend the plan and re-implement, patch → the same implementer fixes it, defer → deferred-work.md. More than 5 loopbacks HALTs.",
      [BB + "step-04-review.md", BB + "review-prompts/edge-case-hunter.md", BB + "review-prompts/verification-gap.md"])
 node("b_s_present", "bmad", "Present + local commit", "chained",
      "Step 5.",
@@ -1130,7 +1140,7 @@ node("b_s_present", "bmad", "Present + local commit", "chained",
      [BB + "step-05-present.md", _MT + "bmad-agent-dev/references/build.md"])
 node("b_pr", "bmad", "PR offered only", "outcome",
      "The chain ends at a local commit. A PR opens only if you take the offer; it pushes first if needed.",
-     "No BMAD file specifies a PR title or body. The plan file, with its frozen intent and Review Triage Log, is the record a reviewer can read, and bmad-walkthrough can guide a human review of the PR.",
+     "No BMad file specifies a PR title or body. The plan file, with its frozen intent and Review Triage Log, is the record a reviewer can read, and bmad-walkthrough can guide a human review of the PR.",
      [BB + "step-05-present.md", _MT + "bmad-walkthrough/SKILL.md"])
 node("b_done", "bmad", "You mark done (Sofia)", "manual",
      "You tell Sofia the story is accepted. The build stops at built. Sofia sets done only when you say so; an unattended run's orchestrator is the one other writer.",
@@ -1146,7 +1156,7 @@ node("b_close", "bmad", "Sofia closes the epic", "manual",
      [BPO + "SKILL.md", BPO + "references/board.md", BPO + "customize.toml"])
 
 KIND.update({"b_s_clarify": "step", "b_s_plan": "step", "b_s_approve": "step", "b_s_impl": "agent",
-             "b_s_review": "agent", "b_s_present": "step"})
+             "b_s_review": "agent", "b_s_present": "step", "b_s_oneshot": "step"})
 
 COLUMNS["bmad"] = {
     "start": [["b_router"]],
@@ -1163,7 +1173,7 @@ COLUMNS["bmad"] = {
 edge("b_router", "b_build", "call", "fast lane: one bounded story", True, (BHELP, "When **one skill is clearly the sole match** and concrete inputs are present, briefly name the match and run it"))
 edge("b_router", "b_spec", "you", "or a backlog ticket first", True, (BROUTE, 'alt = ["bmad-agent-po (backlog/)"]'))
 edge("b_router", "b_mary", "you", "fresh chat", True, (BHELP, "suggest running it in a fresh context or offer to run it here without silently launching a downstream skill"))
-edge("b_router", "b_john", "you", "epic or initiative: fresh chat", q=(BROUTE, 'recommend = "bmad-agent-pm (prd)"'))
+edge("b_router", "b_john", "you", "epic or initiative: fresh chat", True, (BROUTE, 'recommend = "bmad-agent-pm (prd)"'))
 edge("b_mary", "b_john", "you", "fresh chat", True, (BFIN, "remind the user to start a fresh chat (or compact) and ask `bmad` what comes next."))
 edge("b_john", "b_spec", "you", "fresh chat: Sofia distills the PRD", q=(BPO + "references/spec.md", "Turns any intent input (PRD, BRD, charter, brief, UX, transcript, `intent.md`, or notes) into a concise container ticket"))
 for p, f in (("b_mary", "bmad-agent-analyst"), ("b_john", "bmad-agent-pm"), ("b_winston", "bmad-agent-architect")):
@@ -1180,7 +1190,8 @@ edge("b_tickets", "b_build", "you", "fresh chat per story", q=(BPO + "references
 edge("b_build", "b_s_clarify", "step", "step 1", q=(BB + "workflow.md", 'Read fully and follow: `{{ rendered("step-01-clarify-and-route.md") }}` to begin the workflow.'))
 edge("b_s_clarify", "b_s_plan", "step", "step 2", q=(BB + "step-01-clarify-and-route.md", 'Read fully and follow `{{ rendered("step-02-plan.md") }}`'))
 edge("b_s_plan", "b_s_approve", "step", "full: over 100 lines", q=(BB + "customize.toml", "100 lines or fewer: oneshot. Otherwise: full."))
-edge("b_s_plan", "b_s_impl", "step", "oneshot: built inline, no checkpoint", True, (BB + "step-oneshot.md", "Build the change from `{plan_file}`."))
+edge("b_s_plan", "b_s_oneshot", "step", "oneshot: 100 lines or fewer", True, (BB + "step-oneshot.md", "You reach this step from step 2, or from step 1 when resuming a plan whose `route` is `oneshot`."))
+edge("b_s_oneshot", "b_pr", "you", "you take the PR offer", True, (BB + "step-oneshot.md", "create a PR (push first if needed) when git and a remote exist"))
 edge("b_s_approve", "b_s_impl", "spawn", "context-free subagent", q=(BB + "customize.toml", "Launch a subagent with no prior conversation context, with this prompt:"))
 edge("b_s_impl", "b_s_review", "spawn", "lenses in parallel", q=(BB + "step-04-review.md", "launch every active lens before handling any lens's result."))
 edge("b_s_review", "b_s_plan", "step", "intent_gap: you resolve, replan", True, (BB + "step-04-review.md", "Root cause is inside `<frozen-after-approval>`. Revert code changes. Loop back to the human to resolve."))
@@ -1212,7 +1223,7 @@ RUNS["bmad"] = [
     ("b_close", "You ask Sofia to close the epic."),
 ]
 
-loop("bmad", ["b_build", "b_s_clarify", "b_s_plan", "b_s_approve", "b_s_impl", "b_s_review", "b_s_present", "b_done"], "× per story",
+loop("bmad", ["b_build", "b_s_clarify", "b_s_plan", "b_s_approve", "b_s_oneshot", "b_s_impl", "b_s_review", "b_s_present", "b_done"], "× per story",
      q=(BROUTE, "Fresh chat per story covering every AC."))
 loop("bmad", ["b_s_plan", "b_s_impl", "b_s_review"], "↺ review loopback (max 5)",
      q=(BB + "step-04-review.md", "If it exceeds 5, HALT and escalate to the human."))
@@ -1224,7 +1235,7 @@ artifact("b_a_brief", "bmad", "Product brief (brief-<slug>/)", "intent", "repo",
          "Why to build it, in a page or two. One run folder per document.",
          [(BTPL + "template-brief.md", "Why to build a product, or pitching it, in a page or two."), _RUN, _OUT])
 artifact("b_a_prd", "bmad", "PRD (prd-<slug>/ or prd-epic-<slug>/)", "intent", "repo", ["b_john", "b_facilitate"], ["b_spec", "b_tickets"],
-         "Outcomes, guardrails and the epic map, or one epic's journeys and FRs. Sofia distills it into the container ticket; bmad-build doesn't re-read it.",
+         "Outcomes, guardrails and the epic map, or one epic's journeys and FRs. Sofia distills it into the container ticket; bmad-build doesn't re-read a ticket's sources.",
          [(BB + "step-01-clarify-and-route.md", "**PRD** (`prd-*/prd-*.md`) — product requirements and success criteria"), _RUN])
 artifact("b_a_ux", "bmad", "UX docs (ux-epic-<slug>/: DESIGN.md, EXPERIENCE.md)", "intent", "repo", ["b_sally", "b_facilitate"], ["b_tickets", "b_s_plan", "b_s_impl"],
          "Screens, flows, states and mockups. Stories cite them; the plan lists them in context: so the implementer reads them directly.",
@@ -1238,10 +1249,10 @@ artifact("b_a_container", "bmad", "Container ticket (epic-<slug>.md / initiative
          [(BPO + "references/spec.md", "Turns any intent input (PRD, BRD, charter, brief, UX, transcript, `intent.md`, or notes) into a concise container ticket"),
           (BPO + "references/board.md", "Commit changed files on the current branch when `output_folder` is in a git repo; never push.")])
 artifact("b_a_story", "bmad", "Story files (tickets/story-<slug>.md)", "plan", "repo", ["b_tickets", "b_spec"], ["b_s_clarify", "b_retro"],
-         "A Refined Story: a verification contract with Given/When/Then criteria pointing back to the epic. bmad-build never writes to it.",
+         "A Refined Story: a verification contract with Given/When/Then criteria pointing back to the epic. bmad-build never writes to its own story; it may leave a one-line note on a later ticket of the same epic.",
          [(BPO + "workflow.md", "story-shoppers-build-a-cart.md      # pulled or Refined Story; id in frontmatter"),
           (BB + "step-01-clarify-and-route.md", "Never write to a ticket file, and never run `pull` or `mark`.")])
-artifact("b_a_plan", "bmad", "Build plan (story-<slug>-plan.md)", "plan", "repo", ["b_s_plan", "b_s_impl", "b_s_review", "b_s_present", "b_done"], ["b_s_impl", "b_s_review", "b_retro"],
+artifact("b_a_plan", "bmad", "Build plan (story-<slug>-plan.md)", "plan", "repo", ["b_s_plan", "b_s_oneshot", "b_s_impl", "b_s_review", "b_s_present", "b_done"], ["b_s_oneshot", "b_s_impl", "b_s_review", "b_retro"],
          "Frozen intent, Code Map, tasks, Plan Change Log, Review Triage Log. Its status (draft → ready-for-dev → in-progress → in-review → built → done) is the story's status.",
          [(BPO + "workflow.md", "story-shoppers-build-a-cart-plan.md # Amelia's local build plan + status"),
           (BB + "plan-template.md", "status: draft # draft | ready-for-dev | in-progress | in-review | built | done | blocked | dropped")])
@@ -1253,7 +1264,7 @@ artifact("b_a_deferred", "bmad", "deferred-work.md", "review", "repo", ["b_s_cla
          "Split-off goals and pre-existing issues the review found. You triage it and promote real work through Sofia.",
          [(BB + "step-04-review.md", "Append one new entry to `{{ initiative_folder }}/deferred-work.md`"),
           (_MT + "bmod-method/help/artifact-lifetime.md", "promote real work into `backlog/` or the next epic via Sofia")])
-artifact("b_a_commit", "bmad", "Local commit", "other", "repo", ["b_s_present"], ["b_pr", "b_retro"],
+artifact("b_a_commit", "bmad", "Local commit", "other", "repo", ["b_s_present", "b_s_oneshot"], ["b_pr", "b_retro"],
          "Conventional message from the plan title. Never pushed by the build.",
          [(BB + "step-05-present.md", "create a local commit with a conventional message derived from the plan title."),
           (_MT + "bmad-agent-dev/references/build.md", "A local commit, never pushed, and the plan at `built`")])
@@ -1269,11 +1280,11 @@ UNIQUE["bmad"] = [
      (BB + "step-02-plan.md", "everything inside `<frozen-after-approval>` is then locked and only the human can change it.")),
     ("Every finding verified, none dropped", "Reviewer subagents don't grade. The parent checks each claim in the code, writes a verdict per finding in the plan's Review Triage Log, and records why each false one is false.",
      (BB + "step-04-review.md", "Disregard any severity a reviewing subagent assigned — they lack the context to grade.")),
-    ("A quota for the blind reviewer", "The Blind Hunter sees only the diff and must find a minimum number of issues, scaled to the diff's size.",
+    ("A quota for the blind reviewer", "On a thorough review, which is not the default, the Blind Hunter sees only the diff and must find a minimum number of issues, scaled to the diff's size and capped at 10.",
      (BB + "customize.toml", "find at least N issues to fix or improve.")),
     ("Stops at a local commit", "bmad-build never pushes. A PR is an offer in one line, and no file shapes its body.",
      (BB + "step-05-present.md", "NEVER auto-push.")),
-    ("A person says done", "The build ends at built. Only you mark a story done or close an epic, through Sofia.",
+    ("A person says done", "The build ends at built and never writes done. You mark a story done through Sofia (an orchestrator can in unattended runs), and closing an epic always needs your confirmation.",
      (BPO + "references/board.md", "Sofia sets `done`, `dropped`, or an assignee only when the user says so")),
 ]
 
@@ -1281,18 +1292,19 @@ UNIQUE["bmad"] = [
 COLUMNS["bmad"].update({
     "shape": [["b_mary"], ["b_john", "b_facilitate"]],
     "plan": [["b_spec"], ["b_sally", "b_winston"], ["b_tickets"]],
-    "build": [["b_build"], ["b_s_clarify"], ["b_s_plan"], ["b_s_approve"], ["b_s_impl"]],
+    "build": [["b_build"], ["b_s_clarify"], ["b_s_plan"], ["b_s_approve", "b_s_oneshot"], ["b_s_impl"]],
 })
 
 # ================= In their own words: Spec Kit and BMAD =================
 # ---- In their own words: GitHub Spec Kit ----
 # Den Delimarsky: co-creator, initial commit, led the repo Aug 2025–Jan 2026 (docs/overview/history.md).
+# John Lam: co-conceived Spec Kit with Den (docs/overview/history.md); not quoted here.
 # Manfred Riem: lead maintainer since 22 Jan 2026, global CODEOWNERS, top contributor by commits.
 SOURCES.update({
     "sk_guide": dict(sys="speckit", title="The ONLY guide you'll need for GitHub Spec Kit", where="YouTube (Den)", date="2025-09", kind="video", yt="a9eR1xsfvHg", file="speckit/a9eR1xsfvHg.txt"),
     "sk_osf1": dict(sys="speckit", title="Open Source Friday with Spec-Kit", where="GitHub Open Source Friday", date="2026-05", kind="interview", yt="2IArMAhkJcE", file="speckit/2IArMAhkJcE.txt"),
     "sk_osf2": dict(sys="speckit", title="Open Source Friday: Spec Kit part 2", where="GitHub Open Source Friday", date="2026-10", kind="interview", yt="8hHCpNVLhmI", file="speckit/8hHCpNVLhmI.txt"),
-    "sk_ghblog": dict(sys="speckit", title="Spec-driven development with AI: Get started with a new open source toolkit", where="The GitHub Blog", date="2025-09", kind="written", url="https://github.blog/ai-and-ml/github-copilot/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/", file="speckit/den_github_blog.txt"),
+    "sk_ghblog": dict(sys="speckit", title="Spec-driven development with AI: Get started with a new open source toolkit", where="The GitHub Blog", date="2025-09", kind="written", url="https://blog.github.com/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/", file="speckit/den_github_blog.txt"),
     "sk_denblog": dict(sys="speckit", title="What's The Deal With GitHub Spec Kit", where="den.dev", date="2025-10", kind="written", url="https://den.dev/blog/github-spec-kit/", file="speckit/den_blog_spec_kit.txt"),
 })
 

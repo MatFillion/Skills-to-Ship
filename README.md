@@ -8,12 +8,12 @@ The front page follows one feature request through each collection, step by step
 
 | Collection | Author |
 |---|---|
-| [pstack](https://github.com/backnotprop/pstack) | Lauren Tan (poteto) |
+| [pstack](https://github.com/cursor/plugins/tree/main/pstack) | Lauren Tan (poteto) |
 | [skills](https://github.com/mattpocock/skills) | Matt Pocock |
 | [agent-skills](https://github.com/addyosmani/agent-skills) | Addy Osmani |
 | [gstack](https://github.com/garrytan/gstack) | Garry Tan |
 | [Spec Kit](https://github.com/github/spec-kit) | GitHub |
-| [BMAD Method](https://github.com/bmad-code-org/BMAD-METHOD) | BMad Code |
+| [BMad Method](https://github.com/bmad-code-org/BMAD-METHOD) | BMad Code |
 
 Each card is a step, and each wire shows how the next step is reached: you type it, the previous skill calls it, the agent picks it from its description, or a subagent or hook runs it. Click a step to trace its path and read the file behind it.
 
