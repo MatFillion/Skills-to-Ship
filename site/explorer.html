@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Skills to Ship: the full grid</title>
-<meta name="description" content="How six agent-skill collections (pstack, Matt Pocock's skills, Addy Osmani's agent-skills, gstack, Spec Kit, BMAD) chain work from intent to a merged PR, traced through their source files.">
+<meta name="description" content="How six agent-skill collections (pstack, Matt Pocock's skills, Addy Osmani's agent-skills, gstack, Spec Kit, BMad Method) chain work from intent to a merged PR, traced through their source files.">
 <meta name="author" content="Mathieu Fillion">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Skills to Ship">
@@ -362,7 +362,7 @@ footer pre{white-space:pre-wrap;font:12px var(--mono)}
 <header class="top">
 <h1><a href="./" style="color:inherit;text-decoration:none">Skills to Ship</a></h1>
 <p class="byline"><a href="./">&larr; Overview</a> · by <a href="https://github.com/MatFillion">Mathieu Fillion</a> · <a href="https://github.com/MatFillion/Skills-to-Ship">source</a></p>
-<p class="lede">How six skill collections move a task from intent to a merged PR: pstack (poteto), Matt Pocock's skills, Addy Osmani's agent-skills, gstack (Garry Tan), GitHub's Spec Kit and the BMAD Method (the last two are off by default; turn them on under Flows). Click a step to trace its path and read the file behind it, walk an example run, or search every skill file. <button class="jump" data-jump="distinct">What makes each one different ↓</button> · <button class="jump" data-jump="voices">In their own words ↓</button></p>
+<p class="lede">How six skill collections move a task from intent to a merged PR: pstack (poteto), Matt Pocock's skills, Addy Osmani's agent-skills, gstack (Garry Tan), GitHub's Spec Kit and the BMad Method (the last two are off by default; turn them on under Flows). Click a step to trace its path and read the file behind it, walk an example run, or search every skill file. <button class="jump" data-jump="distinct">What makes each one different ↓</button> · <button class="jump" data-jump="voices">In their own words ↓</button></p>
 </header>
 <div class="app">
 <main class="flowwrap">
@@ -389,8 +389,8 @@ footer pre{white-space:pre-wrap;font:12px var(--mono)}
 </main>
 <aside class="panel" id="panel" aria-live="polite"></aside>
 </div>
-<section class="uniq" id="distinct" aria-labelledby="distinct-h"><h2 id="distinct-h">What makes each one different</h2><p>The ideas you won't find in the other three. Each point quotes the line it comes from.</p><div class="ugrid" id="ugrid"></div></section>
-<section class="uniq" id="voices" aria-labelledby="voices-h"><h2 id="voices-h">In their own words</h2><p>How each author explains the beliefs behind their workflow, quoted from their talks, podcasts and posts. Each link opens the source at the quote.</p><div class="vgrid" id="vgrid"></div><h2 style="margin-top:34px">Where they meet</h2><p>The same three questions, answered by each author.</p><div class="meetwrap"><table class="meet" id="meet"></table></div><p class="capnote">Quotes from videos are copied from YouTube's machine captions, so they keep spoken fillers (“uh”) and the odd mishearing. Every quote is checked against a saved transcript when the site is built. “written” marks the author's own posts.</p></section>
+<section class="uniq" id="distinct" aria-labelledby="distinct-h"><h2 id="distinct-h">What makes each one different</h2><p>What sets each one apart from the other five. Each point quotes the line it comes from.</p><div class="ugrid" id="ugrid"></div></section>
+<section class="uniq" id="voices" aria-labelledby="voices-h"><h2 id="voices-h">In their own words</h2><p>How each author explains the beliefs behind their workflow, quoted from their talks, podcasts and posts. Each link opens the source at the quote.</p><div class="vgrid" id="vgrid"></div><h2 style="margin-top:34px">Where they meet</h2><p>The same three questions, answered by each author.</p><div class="meetwrap"><table class="meet" id="meet"></table></div><p class="capnote">Quotes from videos are copied from YouTube's machine captions, so they keep spoken fillers (“uh”) and the odd mishearing. Every quote was checked against a saved transcript; the transcripts are not published. “written” marks the author's own posts.</p></section>
 <footer id="foot"></footer>
 <script>
 {
@@ -399,7 +399,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 let COLS=[];
 const FILL={manual:["User-invoked","--man","--manE"],chained:["Automatic: called by the previous step","--cha","--chaE"],model:["Automatic: agent invokes it from its description","--mod","--modE"],sub:["Subagent","--sub","--subE"],hook:["Hook: fires on an event","--hook","--hookE"],outcome:["Result","--out","--outE"]};
 const VIA={you:"You type or ask for it",call:"Called by the previous skill",desc:"Agent invokes it from its description",spawn:"Spawns a subagent",step:"Next step in the same file"};
-const KIND={hook:"hooks",skill:"skill",command:"slash command",playbook:"playbook",step:"playbook step",external:"not in this repo",agent:"subagent",outcome:"result"};
+const KIND={hook:"hooks",skill:"skill",command:"slash command",playbook:"playbook",step:"playbook step",external:"from another plugin",agent:"subagent",outcome:"result"};
 const EXPLAIN={
   manual:"User-invoked: it runs when you type it or ask for it.",
   chained:"Automatic: the previous skill, command or playbook calls it. The quote under “Reached from” shows the exact line.",
@@ -823,7 +823,7 @@ load().then(d=>{
   buildBar();lastNarrow=narrow();build();$("#loading").remove();renderVoices();renderStrip();
   $("#ugrid").innerHTML=COLS.map(c=>{const R=D.repos[c];return `<article class="ucard" id="u-${c}"><h3>${esc(R.name)}</h3><div class="by">${esc(R.author)}</div><div class="model">${esc(R.model)}</div><ol>${D.unique[c].map(u=>`<li><b>${esc(u.title)}</b><p>${esc(u.text)}</p><blockquote>${esc(u.q.text)}</blockquote><a href="${esc(u.q.url)}" target="_blank" rel="noopener">${esc(u.q.file)}:${u.q.line} ↗</a></li>`).join("")}</ol></article>`;}).join("");
   const f=D.repos;
-  $("#foot").innerHTML="<p>Made by Mathieu Fillion. Not affiliated with or endorsed by the authors of these collections.</p><p>Files are copied from each repository at a pinned commit and rendered as written: "+COLS.map(c=>`<a href="https://github.com/${esc(f[c].repo)}">${esc(f[c].repo)}</a> at ${esc(f[c].sha)} (${esc(f[c].date)})`).join(" · ")+". The wires are my reading of those files. Each quote on a wire is checked against its file when the site is built, and links to its line.</p>"+COLS.map(c=>`<details><summary>${esc(f[c].repo)} licence (MIT)</summary><pre>${esc(f[c].license)}</pre></details>`).join("");
+  $("#foot").innerHTML="<p>Made by Mathieu Fillion. Not affiliated with or endorsed by the authors of these collections.</p><p>Files are copied from each repository at a pinned commit and rendered as written: "+COLS.map(c=>`<a href="${esc(f[c].home)}">${esc(f[c].label)}</a> at ${esc(f[c].sha)} (${esc(f[c].date)})`).join(" · ")+". The wires are my reading of those files. Each quote on a wire is checked against its file when the site is built, and links to its line.</p>"+COLS.map(c=>`<details><summary>${esc(f[c].label)} licence (MIT)</summary><pre>${esc(f[c].license)}</pre></details>`).join("");
   const h=idOf(location.hash.slice(1));
   if(D.artifacts[h])selectArt(h);else select(D.nodes[h]?h:"p_mode",{scroll:false,open:!!D.nodes[h]});
   document.fonts&&document.fonts.ready.then(draw);

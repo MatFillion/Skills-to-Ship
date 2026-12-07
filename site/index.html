@@ -558,7 +558,7 @@ function renderWelcome(){
     <a href="#story" data-mechon><h2>How the work moves</h2><p>What hands each step to the next, down to the source line.</p><span class="go">Follow a flow &darr;</span></a>
     <a href="#words"><h2>The beliefs behind each flow</h2><p>Its author's thinking, in <b>${nV}</b> sourced quotes.</p><span class="go">Read their words &darr;</span></a>`;
   $("#deepp").textContent=`The worked example uses ${steps.reduce((a,b)=>a+b,0)} of the ${nN} steps. The full grid lays all of them out in ${D.phases.length} phase lanes, draws every handoff as a wire, and opens the source file behind each step beside it. Every step on this page links to its place there.`;
-  $("#srcs").innerHTML=SYS.map(s=>{const r=D.repos[s];return `<li><a href="https://github.com/${esc(r.repo)}" target="_blank" rel="noopener">${esc(r.repo)} &nearr;</a><span>${esc(r.sha)} &middot; ${esc(r.date)}</span></li>`}).join("");
+  $("#srcs").innerHTML=SYS.map(s=>{const r=D.repos[s];return `<li><a href="${esc(r.home)}" target="_blank" rel="noopener">${esc(r.label)} &nearr;</a><span>${esc(r.sha)} &middot; ${esc(r.date)}</span></li>`}).join("");
 }
 
 /* ---------- glance ---------- */
@@ -637,7 +637,7 @@ function headHTML(s){
     <div>
       <p class="eyebrow">Flow ${SYS.indexOf(s)+1} of ${SYS.length}</p>
       <h3>${esc(r.name)}</h3>
-      <p class="by">${esc(r.author)} &middot; <a href="https://github.com/${esc(r.repo)}" target="_blank" rel="noopener">${esc(r.repo)} &nearr;</a> &middot; read at ${esc(r.sha)}, ${esc(r.date)}</p>
+      <p class="by">${esc(r.author)} &middot; <a href="${esc(r.home)}" target="_blank" rel="noopener">${esc(r.label)} &nearr;</a> &middot; read at ${esc(r.sha)}, ${esc(r.date)}</p>
       <p class="model">${esc(r.model)}</p>
       <p class="sum">${esc(r.summary)}</p>
       <div class="strip">${strip}</div>
