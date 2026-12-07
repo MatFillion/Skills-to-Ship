@@ -414,7 +414,7 @@ footer a{color:inherit}
 <header class="top"><div class="wrap">
   <a class="brand" href="./"><img src="favicon.svg" alt="">Skills to Ship</a>
   <nav aria-label="On this page">
-    <a href="#glance">Six tellings</a>
+    <a href="#glance">Six flows</a>
     <a href="#story">Follow one</a>
     <a href="#records">Records</a>
     <a href="#words">In their words</a>
@@ -426,10 +426,10 @@ footer a{color:inherit}
 <section class="hero"><div class="wrap">
   <div>
     <p class="eyebrow">Six agent-skill collections, one feature request</p>
-    <h1>One task, told six ways.</h1>
+    <h1>One task, shipped six ways.</h1>
     <p class="lede">Skills to Ship traces how six agent-skill collections take work from an idea to merged code. This page follows <b>one feature request</b> through each of them: what you type, what you watch happen, and what you hold at the end.</p>
     <div class="cta">
-      <a class="btn" href="#story">Follow the first telling</a>
+      <a class="btn" href="#story">Follow the first flow</a>
       <a class="btn ghost" href="#glance">See all six at a glance</a>
     </div>
     <p class="expert">Build your own skills and flows? <button type="button" id="skipmech">Read it with the mechanics on</button> (cited source lines, files, branches), or go straight to <a href="explorer.html">the full grid</a>.</p>
@@ -446,8 +446,8 @@ footer a{color:inherit}
 
 <section class="sec" id="glance"><div class="wrap">
   <div class="sech">
-    <p class="eyebrow">The shape of each telling</p>
-    <h2>Six tellings at a glance</h2>
+    <p class="eyebrow">The shape of each flow</p>
+    <h2>Six flows at a glance</h2>
     <p>One row per collection, one mark per step: yellow is what you type, the rest runs without you.</p>
   </div>
   <div class="gl" id="gl"></div>
@@ -457,13 +457,13 @@ footer a{color:inherit}
 <section class="sec" id="story">
   <div class="wrap"><div class="sech">
     <p class="eyebrow">Step by step</p>
-    <h2>Follow one telling, then switch</h2>
-    <p>Your steps sit at the left edge. The flow's own steps are one notch in, subagents two: the further right, the further from your keyboard. Switching keeps your place in the story, so you land in the same phase of the next telling.</p>
+    <h2>Follow one flow, then switch</h2>
+    <p>Your steps sit at the left edge. The flow's own steps are one notch in, subagents two: the further right, the further from your keyboard. Switching keeps your place, so you land in the same phase of the next flow.</p>
   </div></div>
   <div class="bar" id="bar"><div class="wrap">
-    <span class="lb" id="lbT">Telling</span>
+    <span class="lb" id="lbT">Flow</span>
     <div class="chips" id="chips" role="group" aria-labelledby="lbT"></div>
-    <label class="bargrp"><span class="lb">Beside</span><span class="vh">Tell a second flow beside it</span><select id="vs"></select></label>
+    <label class="bargrp"><span class="lb">Beside</span><span class="vh">Show a second flow beside it</span><select id="vs"></select></label>
     <button type="button" class="sw" id="mech" aria-pressed="false" title="Show the cited source line for every handoff and open every step's details"><i aria-hidden="true"></i>Mechanics</button>
   </div></div>
   <div class="wrap"><div class="story" id="grid" aria-live="polite"></div></div>
@@ -553,7 +553,7 @@ function renderWelcome(){
   const nN=Object.keys(D.nodes).length,nE=D.edges.length,nQ=D.edges.filter(e=>e.q).length,nV=Object.keys(V.quotes).length,nS=Object.keys(V.sources).length;
   const steps=SYS.map(s=>run(s).length),lo=Math.min(...steps),hi=Math.max(...steps);
   $("#why").innerHTML=`
-    <a href="#glance"><h2>See what you would type</h2><p>The same request takes <b>${lo}</b> to <b>${hi}</b> steps depending on the collection. Each telling shows which steps are yours and which run without you.</p><span class="go">Compare all six &darr;</span></a>
+    <a href="#glance"><h2>See what you would type</h2><p>The same request takes <b>${lo}</b> to <b>${hi}</b> steps depending on the collection. Each flow shows which steps are yours and which run without you.</p><span class="go">Compare all six &darr;</span></a>
     <a href="#story" data-mechon><h2>Check what makes each step happen</h2><p>Something moves the work from one step to the next: you type a command, a skill names the next skill, the agent picks one from its description, or a subagent is spawned. For <b>${nQ}</b> of the <b>${nE}</b> handoffs traced here, you can read the exact line in the collection's own files that causes it.</p><span class="go">Follow a flow with those lines shown &darr;</span></a>
     <a href="#words"><h2>Hear why it was built that way</h2><p><b>${nV}</b> quotes from <b>${nS}</b> talks, interviews and posts by the people behind the six collections.</p><span class="go">Read their words &darr;</span></a>`;
   $("#deepp").textContent=`The worked example uses ${steps.reduce((a,b)=>a+b,0)} of the ${nN} steps. The full grid lays all of them out in ${D.phases.length} phase lanes, draws every handoff as a wire, and opens the source file behind each step beside it. Every step on this page links to its place there.`;
@@ -634,7 +634,7 @@ function headHTML(s){
   const uniq=D.unique[s]||[];
   return `<div class="fh">
     <div>
-      <p class="eyebrow">Telling ${SYS.indexOf(s)+1} of ${SYS.length}</p>
+      <p class="eyebrow">Flow ${SYS.indexOf(s)+1} of ${SYS.length}</p>
       <h3>${esc(r.name)}</h3>
       <p class="by">${esc(r.author)} &middot; <a href="https://github.com/${esc(r.repo)}" target="_blank" rel="noopener">${esc(r.repo)} &nearr;</a> &middot; read at ${esc(r.sha)}, ${esc(r.date)}</p>
       <p class="model">${esc(r.model)}</p>
@@ -654,12 +654,12 @@ function cellHTML(s,p){
   const idx=r.map((x,i)=>PH[x.id]===p.id?i:-1).filter(i=>i>=0);
   const all=((D.columns[s]||{})[p.id]||[]).flat(),un=all.filter(id=>!ids.has(id)&&D.nodes[id]);
   const unused=un.length&&(S.mech||!idx.length)?`<p class="unused">${idx.length?"Also in this phase, not used in this example:":`The full flow has ${plural(un.length,"step")} here that this example does not use:`} ${un.map(id=>`<a class="t-${D.nodes[id].trigger}" href="explorer.html#${hashOf(id)}">${esc(D.nodes[id].title)}</a>`).join(" ")}</p>`:"";
-  return `<div class="cell"><p class="who">${esc(D.repos[s].name)}</p>${idx.length?`<ol class="steps">${idx.map(i=>stepHTML(s,i)).join("")}</ol>`:`<p class="empty">Nothing happens in this phase in this telling.</p>`}${unused}</div>`;
+  return `<div class="cell"><p class="who">${esc(D.repos[s].name)}</p>${idx.length?`<ol class="steps">${idx.map(i=>stepHTML(s,i)).join("")}</ol>`:`<p class="empty">Nothing happens in this phase in this flow.</p>`}${unused}</div>`;
 }
 function meanHTML(s,p){
   const rows=SYS.filter(o=>o!==s).map(o=>{const st=run(o).filter(x=>PH[x.id]===p.id).map(x=>D.nodes[x.id]);
-    return `<li><button type="button" data-vs="${o}" title="Tell ${esc(D.repos[o].name)} beside this one">${esc(D.repos[o].name)}</button>${st.length?`<span class="cs">${st.map(n=>`<span class="chip t-${n.trigger}" title="${esc(TRIG[n.trigger][1])}">${esc(n.title)}</span>`).join("")}</span>`:`<span class="none">nothing in this phase</span>`}</li>`}).join("");
-  const body=`<ul>${rows}</ul><p class="hint">Pick a name to tell it beside this one.</p>`;
+    return `<li><button type="button" data-vs="${o}" title="Show ${esc(D.repos[o].name)} beside this one">${esc(D.repos[o].name)}</button>${st.length?`<span class="cs">${st.map(n=>`<span class="chip t-${n.trigger}" title="${esc(TRIG[n.trigger][1])}">${esc(n.title)}</span>`).join("")}</span>`:`<span class="none">nothing in this phase</span>`}</li>`}).join("");
+  const body=`<ul>${rows}</ul><p class="hint">Pick a name to see it beside this one.</p>`;
   return narrow()?`<details class="cell mean"><summary>Meanwhile, in the other five &#9662;</summary>${body}</details>`:`<aside class="cell mean" style="align-self:start"><h5>Meanwhile, in the other five</h5>${body}</aside>`;
 }
 function holdHTML(s){
@@ -672,16 +672,16 @@ function holdHTML(s){
     <p class="rest">${rest>0?`The full flow can leave ${plural(rest,"more record")} that this example does not write. `:""}<a href="#records">Compare where all six keep their records &darr;</a></p></div></div>`;
 }
 function nextHTML(s){
-  return `<aside class="cell next"><h5>Now the same task, told differently</h5><ul>${SYS.filter(o=>o!==s).map(o=>`<li><button type="button" data-flow="${o}" data-top="1"><b>${esc(D.repos[o].name)}</b><span>${esc(D.repos[o].model)}</span></button></li>`).join("")}</ul><a class="deep" href="explorer.html">Or lay all six out in the full grid &rarr;</a></aside>`;
+  return `<aside class="cell next"><h5>Now the same task, shipped differently</h5><ul>${SYS.filter(o=>o!==s).map(o=>`<li><button type="button" data-flow="${o}" data-top="1"><b>${esc(D.repos[o].name)}</b><span>${esc(D.repos[o].model)}</span></button></li>`).join("")}</ul><a class="deep" href="explorer.html">Or lay all six out in the full grid &rarr;</a></aside>`;
 }
 function renderStory(){
   const g=$("#grid"),fl=[S.a,S.b].filter(Boolean),pair=fl.length===2;
   g.className="story"+(pair?" pair":"")+(S.mech?" mech":"");
-  let h=`<div class="row head" data-row="head"><div class="ph"><span class="n">The task</span><h3>Who is telling it</h3></div>${pair?fl.map(s=>`<div class="cell">${headHTML(s)}</div>`).join(""):`<div class="cell span">${headHTML(S.a)}</div>`}</div>`;
+  let h=`<div class="row head" data-row="head"><div class="ph"><span class="n">The task</span><h3>Who built it</h3></div>${pair?fl.map(s=>`<div class="cell">${headHTML(s)}</div>`).join(""):`<div class="cell span">${headHTML(S.a)}</div>`}</div>`;
   D.phases.forEach((p,i)=>{
     h+=`<section class="row" data-row="${p.id}" aria-label="${esc(p.name)}"><div class="ph"><span class="n">${i+1}/${D.phases.length}</span><h3>${esc(p.name)}</h3><p>${esc(p.hint)}</p></div>${fl.map(s=>cellHTML(s,p)).join("")}${pair?"":meanHTML(S.a,p)}</section>`;
   });
-  h+=`<div class="row" data-row="end"><div class="ph"><span class="n">After</span><h3>The end</h3><p>What is left when the story stops</p></div>${fl.map(holdHTML).join("")}${pair?"":nextHTML(S.a)}</div>`;
+  h+=`<div class="row" data-row="end"><div class="ph"><span class="n">After</span><h3>The end</h3><p>What is left when the flow stops</p></div>${fl.map(holdHTML).join("")}${pair?"":nextHTML(S.a)}</div>`;
   g.innerHTML=h;
   document.querySelectorAll("[data-flow]").forEach(b=>{if(b.hasAttribute("aria-pressed"))b.setAttribute("aria-pressed",b.dataset.flow===S.a);b.toggleAttribute("data-vs",!!S.b&&b.dataset.flow===S.b&&b.hasAttribute("aria-pressed"));});
   $("#vs").innerHTML=`<option value="">no other</option>`+SYS.filter(s=>s!==S.a).map(s=>`<option value="${s}"${s===S.b?" selected":""}>${esc(D.repos[s].name)}</option>`).join("");
@@ -721,7 +721,7 @@ function renderWords(){
   $("#tabs").innerHTML=tabs.map(([k,l])=>`<button type="button" data-tab="${k}" aria-pressed="${k===S.tab}">${esc(l)}</button>`).join("");
   $("#wordsgrid").innerHTML=SYS.map(s=>{
     const id=S.tab==="thesis"?(V.authors[s]||{}).thesis:V.meet[+S.tab.slice(1)].row[s];
-    return `<div class="word"><p class="eyebrow">${esc(D.repos[s].name)}</p>${id?voice(id):""}<button type="button" data-flow="${s}" data-top="1">Follow this telling</button></div>`}).join("");
+    return `<div class="word"><p class="eyebrow">${esc(D.repos[s].name)}</p>${id?voice(id):""}<button type="button" data-flow="${s}" data-top="1">Follow this flow</button></div>`}).join("");
 }
 
 /* ---------- wiring ---------- */
