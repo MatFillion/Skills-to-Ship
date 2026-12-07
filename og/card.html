@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<!-- Source for site/og-card.png, the link preview (Teams, Slack, LinkedIn...). Render at 1200x630, see README.
+     Everything sits in the centre ~780px: Teams' small thumbnail keeps the full height but crops the sides to about 1.25:1. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:"Red Hat Display";font-weight:600 800;src:url(../site/fonts/red-hat-display-latin.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Text";font-weight:400 700;src:url(../site/fonts/red-hat-text-latin.woff2) format("woff2")}
+:root{--bg:#0f1217;--ink:#e8eaf0;--mute:#9aa1b2;--rule:#3a4150;--display:"Red Hat Display",sans-serif;--text:"Red Hat Text",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1200px;height:630px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--text)}
+.card{height:100%;width:780px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.top{display:flex;align-items:center;gap:14px;font:800 32px/1 var(--display);letter-spacing:-.01em}
+.top svg{width:46px;height:46px}
+h1{font:800 100px/.96 var(--display);letter-spacing:-.04em;margin-top:40px}
+.flows{margin-top:48px;display:flex;flex-wrap:wrap;justify-content:center;gap:7px 14px;font:600 30px/1 var(--text);color:var(--ink)}
+.flows li{list-style:none;border:2px solid var(--rule);border-radius:999px;padding:12px 22px}
+.flows li.br{flex-basis:100%;height:0;padding:0;border:0}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top">
+    <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#1a1f2a"/><path d="M22 8.5 H13.5 C9.5 8.5 9.5 16 13.5 16 H18.5 C22.5 16 22.5 23.5 18.5 23.5 H10" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22.5" cy="8.5" r="3" fill="#7aa2ff"/><circle cx="9.5" cy="23.5" r="3" fill="#ffffff"/></svg>
+    Skills to Ship
+  </div>
+  <h1>One task,<br>shipped six ways.</h1>
+  <ul class="flows"><li>pstack</li><li>matt-pocock</li><li>agent-skills</li><li class="br"></li><li>gstack</li><li>GitHub-SpecKit</li><li>BMAD Method</li></ul>
+</div>
+</body>
+</html>

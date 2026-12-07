@@ -37,6 +37,15 @@ python3 -m http.server -d site 8765     # preview at http://localhost:8765
 
 After changing `data.py`, rerun `.venv/bin/python build.py` and commit the updated `site/`.
 
+The link preview image `site/og-card.png` is rendered from `og/card.html`:
+
+```bash
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+  --force-device-scale-factor=1 --window-size=1200,630 --screenshot=site/og-card.png "file://$PWD/og/card.html"
+```
+
+Link previews are cached by URL, so give the image a new filename when you change it.
+
 ## Licences
 
 - Code and analysis: [MIT](LICENSE), © Mathieu Fillion.
