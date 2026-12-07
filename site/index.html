@@ -552,9 +552,9 @@ function renderWelcome(){
   $("#cast").innerHTML=SYS.map(s=>{const r=D.repos[s],o=opening(s);
     return `<li><button type="button" data-flow="${s}" data-top="1" aria-label="Follow ${esc(r.name)}"><b>${esc(r.name)}</b><small>${esc(r.author)}</small>${o?`<code><i aria-hidden="true">&rsaquo;</i>${esc(o)}</code>`:""}</button></li>`}).join("");
   const nN=Object.keys(D.nodes).length,nV=Object.keys(V.quotes).length;
-  const steps=SYS.map(s=>run(s).length),lo=Math.min(...steps),hi=Math.max(...steps);
+  const steps=SYS.map(s=>run(s).length),yours=SYS.map(s=>run(s).filter(x=>D.nodes[x.id].trigger==="manual").length);
   $("#why").innerHTML=`
-    <a href="#glance"><h2>Where you sit in the loop</h2><p>Of <b>${lo}</b> to <b>${hi}</b> steps, which are yours and which run without you.</p><span class="go">Compare all six &darr;</span></a>
+    <a href="#glance"><h2>How hands-on each flow is</h2><p>You type <b>${Math.min(...yours)}</b> steps in one flow, <b>${Math.max(...yours)}</b> in another.</p><span class="go">Compare all six &darr;</span></a>
     <a href="#story" data-mechon><h2>How the work moves</h2><p>What hands each step to the next, down to the source line.</p><span class="go">Follow a flow &darr;</span></a>
     <a href="#words"><h2>The beliefs behind each flow</h2><p>Its author's thinking, in <b>${nV}</b> sourced quotes.</p><span class="go">Read their words &darr;</span></a>`;
   $("#deepp").textContent=`The worked example uses ${steps.reduce((a,b)=>a+b,0)} of the ${nN} steps. The full grid lays all of them out in ${D.phases.length} phase lanes, draws every handoff as a wire, and opens the source file behind each step beside it. Every step on this page links to its place there.`;
